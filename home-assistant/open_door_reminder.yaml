@@ -1,0 +1,93 @@
+# Optional package, on top of garage_package.yaml. When a door has been "open" for 15 minutes it asks
+# on your phone whether it really is. Answering "It is closed" corrects the state without moving
+# anything, which is how you fix a state that drifted from reality.
+#
+# Before loading it, replace notify.mobile_app_your_phone with your phone's notify action
+# (Home Assistant Companion app).
+
+automation:
+  - id: mg4_garage_open_reminder
+    alias: Garage - open door reminder
+    mode: parallel
+    max: 10
+    triggers:
+      - trigger: state
+        entity_id: input_select.garaje_exterior_estado
+        to: abierta
+        for:
+          minutes: 15
+        id: open_exterior
+      - trigger: state
+        entity_id: input_select.garaje_interior_estado
+        to: abierta
+        for:
+          minutes: 15
+        id: open_interior
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: GARAGE_EXTERIOR_CLOSED
+        id: closed_exterior
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: GARAGE_INTERIOR_CLOSED
+        id: closed_interior
+      - trigger: state
+        entity_id: input_select.garaje_exterior_estado
+        from: abierta
+        id: changed_exterior
+      - trigger: state
+        entity_id: input_select.garaje_interior_estado
+        from: abierta
+        id: changed_interior
+    actions:
+      - variables:
+          door: "{{ trigger.id.split('_')[1] }}"
+          state_entity: "input_select.garaje_{{ trigger.id.split('_')[1] }}_estado"
+          tag: "garage_{{ trigger.id.split('_')[1] }}_open"
+          door_name: "{{ 'Outer' if trigger.id.split('_')[1] == 'exterior' else 'Inner' }}"
+      - choose:
+          - alias: Open for too long
+            conditions:
+              - condition: trigger
+                id: [open_exterior, open_interior]
+            sequence:
+              - action: notify.mobile_app_your_phone
+                data:
+                  title: "Garage: {{ door_name }} door"
+                  message: Marked as open for 15 minutes. Is it still open?
+                  data:
+                    tag: "{{ tag }}"
+                    actions:
+                      - action: "GARAGE_{{ door | upper }}_CLOSED"
+                        title: It is closed
+                      - action: "GARAGE_{{ door | upper }}_OPEN"
+                        title: Still open
+          - alias: Answered "It is closed"
+            conditions:
+              - condition: trigger
+                id: [closed_exterior, closed_interior]
+            sequence:
+              - if:
+                  - condition: template
+                    value_template: "{{ is_state(state_entity, 'abierta') }}"
+                then:
+                  - action: timer.cancel
+                    target:
+                      entity_id: "timer.garaje_{{ door }}_movimiento"
+                  - action: input_select.select_option
+                    target:
+                      entity_id: "{{ state_entity }}"
+                    data:
+                      option: cerrada
+          - alias: The state changed, remove the question
+            conditions:
+              - condition: trigger
+                id: [changed_exterior, changed_interior]
+            sequence:
+              - action: notify.mobile_app_your_phone
+                data:
+                  message: clear_notification
+                  data:
+                    tag: "{{ tag }}"

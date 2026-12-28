@@ -1,0 +1,9 @@
+# Secrets: the signing key and the files that hold the Home Assistant token.
+signing/
+garage.json
+garaje.json
+
+# Build output: APKs are published as release assets.
+*.apk
+*.idsig
+/out/

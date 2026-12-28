@@ -1,0 +1,266 @@
+# Home Assistant package for MG4 Garage: two garage doors, each driven by one relay wired to the
+# motor's push button. See docs/home-assistant.md before using it.
+#
+# Before loading it, replace:
+#   switch.outer_door_relay   the relay of the outer door
+#   switch.inner_door_relay   the relay of the inner door
+# Both relays must switch themselves off about 1 second after being switched on.
+#
+# The entity IDs, the field "puertas" and the state values are what the app expects. They are in
+# Spanish (cerrada = closed, abierta = open, abriendo = opening, cerrando = closing,
+# parada_abriendo / parada_cerrando = stopped while opening / closing; exterior = outer).
+
+input_select:
+  garaje_exterior_estado:
+    name: Outer door state
+    icon: mdi:garage
+    options: [cerrada, abriendo, abierta, cerrando, parada_abriendo, parada_cerrando]
+  garaje_interior_estado:
+    name: Inner door state
+    icon: mdi:garage
+    options: [cerrada, abriendo, abierta, cerrando, parada_abriendo, parada_cerrando]
+
+# Seconds each door needs for a full run. Measure yours and set them in the UI.
+input_number:
+  garaje_exterior_recorrido:
+    name: Outer door travel time
+    min: 5
+    max: 120
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-outline
+  garaje_interior_recorrido:
+    name: Inner door travel time
+    min: 5
+    max: 120
+    step: 1
+    unit_of_measurement: s
+    mode: box
+    icon: mdi:timer-outline
+
+timer:
+  garaje_exterior_movimiento:
+    name: Outer door moving
+    restore: true
+  garaje_interior_movimiento:
+    name: Inner door moving
+    restore: true
+
+automation:
+  # Every relay pulse, whoever sends it, moves the door one step through its cycle; the timer
+  # marks the end of the run.
+  - id: mg4_garage_door_state
+    alias: Garage - door state
+    mode: queued
+    max: 20
+    triggers:
+      - trigger: state
+        entity_id: switch.outer_door_relay
+        from: "off"
+        to: "on"
+        id: pulse_exterior
+      - trigger: state
+        entity_id: switch.inner_door_relay
+        from: "off"
+        to: "on"
+        id: pulse_interior
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.garaje_exterior_movimiento
+        id: end_exterior
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.garaje_interior_movimiento
+        id: end_interior
+    actions:
+      - variables:
+          door: "{{ trigger.id.split('_')[1] }}"
+          state_entity: "input_select.garaje_{{ trigger.id.split('_')[1] }}_estado"
+          timer_entity: "timer.garaje_{{ trigger.id.split('_')[1] }}_movimiento"
+          current: "{{ states('input_select.garaje_' ~ trigger.id.split('_')[1] ~ '_estado') }}"
+          travel_time: "{{ states('input_number.garaje_' ~ trigger.id.split('_')[1] ~ '_recorrido') | int(25) }}"
+      - choose:
+          - alias: "Pulse: next step of the cycle"
+            conditions:
+              - condition: trigger
+                id: [pulse_exterior, pulse_interior]
+            sequence:
+              - variables:
+                  next: >-
+                    {{ {'cerrada': 'abriendo', 'abriendo': 'parada_abriendo',
+                        'parada_abriendo': 'cerrando', 'abierta': 'cerrando',
+                        'cerrando': 'parada_cerrando', 'parada_cerrando': 'abriendo'}.get(current, 'abriendo') }}
+              - action: input_select.select_option
+                target:
+                  entity_id: "{{ state_entity }}"
+                data:
+                  option: "{{ next }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ next in ['abriendo', 'cerrando'] }}"
+                then:
+                  - action: timer.start
+                    target:
+                      entity_id: "{{ timer_entity }}"
+                    data:
+                      duration: "{{ travel_time }}"
+                else:
+                  - action: timer.cancel
+                    target:
+                      entity_id: "{{ timer_entity }}"
+          - alias: End of the run
+            conditions:
+              - condition: trigger
+                id: [end_exterior, end_interior]
+            sequence:
+              - if:
+                  - condition: template
+                    value_template: "{{ current in ['abriendo', 'cerrando'] }}"
+                then:
+                  - action: input_select.select_option
+                    target:
+                      entity_id: "{{ state_entity }}"
+                    data:
+                      option: "{{ 'abierta' if current == 'abriendo' else 'cerrada' }}"
+
+script:
+  # Called by the app. It must answer quickly, so the doors are moved by separate script runs.
+  garaje_abrir:
+    alias: Garage - open
+    description: Opens the given doors (both by default) unless they are already open or opening.
+    icon: mdi:garage-open-variant
+    mode: single
+    fields:
+      puertas:
+        name: Doors
+        default: [exterior, interior]
+        selector:
+          select:
+            multiple: true
+            options: [exterior, interior]
+    sequence:
+      - repeat:
+          for_each: "{{ puertas | default(['exterior', 'interior']) }}"
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.garaje_mover
+              data:
+                variables:
+                  door: "{{ repeat.item }}"
+                  goal: abierta
+
+  # Called by the app.
+  garaje_cerrar:
+    alias: Garage - close
+    description: Closes the given doors (both by default) unless they are already closed or closing.
+    icon: mdi:garage-variant-lock
+    mode: single
+    fields:
+      puertas:
+        name: Doors
+        default: [exterior, interior]
+        selector:
+          select:
+            multiple: true
+            options: [exterior, interior]
+    sequence:
+      - repeat:
+          for_each: "{{ puertas | default(['exterior', 'interior']) }}"
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.garaje_mover
+              data:
+                variables:
+                  door: "{{ repeat.item }}"
+                  goal: cerrada
+
+  # Used by the two scripts above.
+  garaje_mover:
+    alias: Garage - move a door to a goal
+    description: >-
+      Sends up to 3 pulses until the door is at, or moving towards, the goal. It does not retry
+      blindly: if the relay is unavailable or does not confirm a pulse, it stops and notifies.
+    icon: mdi:garage-variant
+    mode: parallel
+    max: 4
+    fields:
+      door:
+        name: Door
+        required: true
+        selector:
+          select:
+            options: [exterior, interior]
+      goal:
+        name: Goal
+        required: true
+        selector:
+          select:
+            options: [abierta, cerrada]
+    sequence:
+      - variables:
+          goal_states: "{{ ['abriendo', 'abierta'] if goal == 'abierta' else ['cerrando', 'cerrada'] }}"
+          state_entity: "input_select.garaje_{{ door }}_estado"
+          relay: "{{ {'exterior': 'switch.outer_door_relay', 'interior': 'switch.inner_door_relay'}[door] }}"
+      - repeat:
+          while:
+            - condition: template
+              value_template: "{{ states(state_entity) not in goal_states and repeat.index <= 3 }}"
+          sequence:
+            - alias: Wait until the relay is available and at rest
+              wait_template: "{{ is_state(relay, 'off') }}"
+              timeout:
+                seconds: 20
+              continue_on_timeout: true
+            - if:
+                - condition: template
+                  value_template: "{{ not wait.completed }}"
+              then:
+                - action: persistent_notification.create
+                  data:
+                    title: "Garage: command not sent"
+                    message: >-
+                      Door {{ door }}: the relay is '{{ states(relay) }}' (unavailable or busy)
+                      after 20 s. No pulse was sent.
+                - stop: Relay not available
+                  error: true
+            - variables:
+                state_before: "{{ states(state_entity) }}"
+            - action: switch.turn_on
+              continue_on_error: true
+              target:
+                entity_id: "{{ relay }}"
+            - alias: Confirmation - the relay reports the pulse and the state moves on
+              wait_template: "{{ states(state_entity) != state_before }}"
+              timeout:
+                seconds: 8
+              continue_on_timeout: true
+            - if:
+                - condition: template
+                  value_template: "{{ not wait.completed }}"
+              then:
+                - action: persistent_notification.create
+                  data:
+                    title: "Garage: pulse not confirmed"
+                    message: >-
+                      Door {{ door }}: a pulse was sent but the relay did not confirm it in 8 s.
+                      Check the door and correct its state if it moved.
+                - stop: Pulse not confirmed
+                  error: true
+            - alias: Give the motor time before another pulse
+              delay:
+                seconds: 2
+      - if:
+          - condition: template
+            value_template: "{{ states(state_entity) not in goal_states }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              title: Garage
+              message: >-
+                Door {{ door }} could not be taken to '{{ goal }}' with 3 pulses.
+                Its state is '{{ states(state_entity) }}'.
