@@ -1,51 +1,74 @@
 # MG4 Garage
 
-An Android app for the screen of the MG4 that opens and closes two garage doors through [Home Assistant](https://www.home-assistant.io/).
+An Android app for the screen of the MG4 that opens and closes one or two garage doors through [Home Assistant](https://www.home-assistant.io/).
 
-![Main screen](docs/images/main.png)
+![Main screen with two doors](docs/images/main.png)
 
-- **One tap** to open or close both doors, with the state of each one in view.
-- **Door by door:** the outer or the inner door on its own.
+- **One tap** to open or close, with the state of each door in view.
+- **One or two doors.** With two, "Door by door" moves them separately.
 - **Guarded opening:** it opens only from the home Wi-Fi or near home, and asks when there is no GPS. Closing works from anywhere.
-- **Your server, your token:** the app holds no address or key. You enter them and they stay on the car.
+- **Log in with your Home Assistant user**, or paste a long-lived token. No address or key is in the app.
+- **Choose from your own entities:** scripts or covers to move the doors, and what holds the state of each one.
 - **13 languages:** English, Spanish, French, Italian, Polish, Dutch, German, Portuguese, Greek, Norwegian, Danish, Swedish and Finnish.
 - Plain Java, no libraries, no analytics. It talks to your Home Assistant and to nothing else.
 
-| Door by door | Settings |
+## Screenshots
+
+| Door by door | A single door |
 |---|---|
-| ![Door by door](docs/images/doors.png) | ![Settings](docs/images/settings.png) |
+| ![Door by door](docs/images/doors.png) | ![Main screen with one door](docs/images/main-one-door.png) |
+
+| Settings: connection | Settings: each door |
+|---|---|
+| ![Address, login, token and what opens and closes](docs/images/settings.png) | ![Name, state, own actions and id of each door](docs/images/settings-doors.png) |
+
+| Choosing from Home Assistant |
+|---|
+| ![List of scripts and covers](docs/images/picker.png) |
 
 ## Requirements
 
 - Android 7 or later. Designed for a wide screen such as the MG4's (1920×720).
-- Home Assistant over HTTPS, set up as described in **[Home Assistant setup](docs/home-assistant.md)**. The app does nothing without that part.
-- Two garage doors (outer and inner).
+- Home Assistant over HTTPS, with something that moves your door: a `cover` entity, or a script. See **[Home Assistant setup](docs/home-assistant.md)**, which also explains how to build it with one relay per door.
 
 ## Install
 
-1. Set up [Home Assistant](docs/home-assistant.md) and create the token.
+1. Prepare [Home Assistant](docs/home-assistant.md).
 2. Download `mg4-garage-<version>.apk` from [Releases](https://github.com/inigoml/mg4-garage/releases) and install it in the car.
 3. Open the app and allow location.
-4. Enter the address and the token: type them in **Settings**, or import a file (below).
-5. Tap **Test connection**, then **Save**.
+4. In **Settings**, type the address of your Home Assistant and tap **Log in to Home Assistant**.
+5. Set the number of doors, and use **Choose…** to pick what opens, what closes and the state of each door.
+6. Tap **Save**, then **Test connection**.
+
+## Connecting to Home Assistant
+
+**Log in (easiest).** Type the address and tap **Log in to Home Assistant**. Your own Home Assistant login page opens: type your user and password there. The app never sees the password; it keeps a login that you can revoke from your Home Assistant profile.
+
+**Long-lived token.** If the login page does not work in your car, create a token ([how](docs/home-assistant.md#long-lived-token)) and type it in **Settings**, or import it from a file as below.
 
 ### Import a file instead of typing
 
-A long-lived token is too long to type comfortably. Create `garage.json`:
+A token is too long to type comfortably. Create `garage.json`:
 
 ```json
 {
   "url": "https://home.example.com",
   "token": "PASTE_THE_TOKEN_HERE",
+  "doors": 2,
   "max_distance_m": 500
 }
 ```
 
 | Key | Default |
 |---|---|
-| `url`, `token` | none, required |
-| `script_open`, `script_close` | `garaje_abrir`, `garaje_cerrar` |
-| `state_outer`, `state_inner` | `input_select.garaje_exterior_estado`, `input_select.garaje_interior_estado` |
+| `url` | none, required |
+| `token` | required unless you have logged in |
+| `script_open`, `script_close` | `script.garaje_abrir`, `script.garaje_cerrar` (a script or a `cover`) |
+| `doors` | `2` (or `1`) |
+| `door1_name`, `door2_name` | translated "Outer" and "Inner" ("Door" with one) |
+| `door1_state`, `door2_state` | `input_select.garaje_exterior_estado`, `input_select.garaje_interior_estado` |
+| `door1_open`, `door1_close`, `door2_open`, `door2_close` | none: the main script, with the door id |
+| `door1_id`, `door2_id` | `exterior`, `interior` |
 | `home_wifi` | none (network names separated by commas) |
 | `max_distance_m` | `500` (`0` removes the limit) |
 | `button_side` | `left` or `right` |
@@ -65,14 +88,14 @@ With the car connected to your home network and location on: **Settings → Add 
 | Current GPS position beyond the limit | Does not open and says how far you are |
 | No home Wi-Fi and no GPS | Looks for GPS for 8 seconds, then asks |
 
-This applies to opening one door or both. Closing is never blocked.
+This applies to every opening. Closing is never blocked.
 
 ## Safety and privacy
 
-- The distance limit lives **in the app**. It prevents opening by mistake; it does not protect your doors if someone copies the token.
-- The token is kept in the app's private storage, is sent only to the address you entered, and redirects are not followed.
-- The door state is calculated by Home Assistant, not measured by a sensor. Look before relying on it.
-- If the car is lost or sold, delete the token in Home Assistant.
+- The distance limit lives **in the app**. It prevents opening by mistake; it does not protect your doors if someone copies the login or the token.
+- The login or token is kept in the app's private storage, is sent only to the address you entered, and redirects are not followed.
+- With the example package the door state is calculated by Home Assistant, not measured by a sensor. Look before relying on it.
+- If the car is lost or sold, delete its login or token in your Home Assistant profile.
 
 ## Documentation
 

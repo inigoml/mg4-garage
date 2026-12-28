@@ -36,15 +36,15 @@
     <string name="sending">%1$s: lähetetään komentoa…</string>
     <string name="sent">%1$s: komento lähetetty ✓</string>
     <string name="ok">Kunnossa</string>
-    <string name="error_token">Home Assistant ei hyväksy tunnusta. Tarkista se asetuksista.</string>
-    <string name="error_not_found">Home Assistant ei löydä tätä skriptiä. Tarkista se asetuksista.</string>
+    <string name="error_token">Home Assistant ei hyväksy kirjautumista tai tunnusta. Tarkista asetuksista.</string>
+    <string name="error_not_found">Home Assistant ei löydä tätä skriptiä tai coveria. Tarkista asetuksista.</string>
     <string name="error_no_connection">Ei yhteyttä Home Assistantiin. Komentoa ei lähetetty.</string>
     <string name="error_certificate">Suojattu yhteys epäonnistui. Tarkista auton päivämäärä ja osoite.</string>
     <string name="error_no_response">Home Assistant ei vastannut ajoissa. Komento voi olla mennyt perille: katso ovea.</string>
     <string name="error_other">Home Assistant palautti virheen (%1$s).</string>
     <string name="invalid_url">Osoitteen pitää olla muotoa https://oma-koti.esimerkki.com</string>
     <string name="invalid_token">Tämä ei näytä Home Assistantin pitkäikäiseltä tunnukselta</string>
-    <string name="invalid_script">Virheellinen skriptin nimi: %1$s</string>
+    <string name="invalid_script">Virheellinen skripti tai cover: %1$s</string>
     <string name="invalid_entity">Virheellinen tilaentiteetti: %1$s</string>
     <string name="invalid_distance">Etäisyyden pitää olla metrimäärä (0 = ei rajaa)</string>
     <string name="invalid_json">garage.json ei ole kelvollisessa muodossa</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Kieli</string>
     <string name="car_language">Auton kieli</string>
     <string name="url_label">Home Assistantin osoite (https://…)</string>
-    <string name="token_label">Pitkäikäinen tunnus</string>
+    <string name="token_label">Pitkäikäinen tunnus (vain jos et kirjaudu)</string>
     <string name="token_unset">Ei määritetty</string>
     <string name="token_saved">Tallennettu (vaihda kirjoittamalla uusi)</string>
-    <string name="script_open_label">Avausskripti</string>
-    <string name="script_close_label">Sulkemisskripti</string>
-    <string name="outer_state_label">Ulko-oven tila</string>
-    <string name="inner_state_label">Sisäoven tila</string>
+    <string name="script_open_label">Avaus: skripti tai cover</string>
+    <string name="script_close_label">Sulkeminen: skripti tai cover</string>
+    <string name="doors_label">Ovien määrä</string>
+    <string name="door">Ovi</string>
+    <string name="door_name_label">Ovi %1$s: nimi (valinnainen)</string>
+    <string name="door_id_label">Ovi %1$s: skriptille lähetettävä tunnus</string>
+    <string name="door_state_label">Ovi %1$s: tilaentiteetti</string>
+    <string name="invalid_door_id">Virheellinen oven tunnus: %1$s</string>
+    <string name="same_door_id">Kahdella ovella on oltava eri tunnukset</string>
     <string name="wifi_label">Kodin Wi-Fi: yhteydessä ollessa avaa kysymättä</string>
     <string name="add_wifi">Lisää nykyinen Wi-Fi</string>
     <string name="distance_label">Suurin etäisyys kotiin avattaessa, metreinä (0 = ei rajaa)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Valittua tiedostoa ei voi lukea</string>
     <string name="file_not_found">Tiedostoa %1$s ei löydy. Kopioi se auton Download-kansioon.</string>
     <string name="imported">Tuotu ja tallennettu. Poista %1$s: se sisältää tunnuksen.</string>
+    <string name="log_in">Kirjaudu Home Assistantiin</string>
+    <string name="log_out">Kirjaudu ulos</string>
+    <string name="logged_in">Kirjauduttu</string>
+    <string name="token_logged_in">Ei tarvita: olet kirjautunut</string>
+    <string name="login_failed">Kirjautuminen ei onnistunut. Tarkista osoite tai käytä pitkäikäistä tunnusta.</string>
+    <string name="need_login">Kirjaudu ensin tai liitä tunnus</string>
+    <string name="choose">Valitse…</string>
+    <string name="loading">Ladataan…</string>
+    <string name="no_entities">Home Assistantissa ei ole valittavaa tähän kenttään</string>
+    <string name="door_open_label">Ovi %1$s: oma skripti tai cover avaamiseen (valinnainen)</string>
+    <string name="door_close_label">Ovi %1$s: oma skripti tai cover sulkemiseen (valinnainen)</string>
+    <string name="door_action_needed">Ovi %1$s tarvitsee oman skriptin tai coverin avaamiseen ja sulkemiseen</string>
 </resources>

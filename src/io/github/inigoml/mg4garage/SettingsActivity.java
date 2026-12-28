@@ -1,4 +1,4 @@
-package home.garage;
+package io.github.inigoml.mg4garage;
 
 import android.Manifest;
 import android.app.Activity;
@@ -28,7 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Connection, scripts, entities, Wi-Fi, distance, button side and language; typed in or imported from garage.json.
+ * Connection (login or token), what opens and closes, doors, Wi-Fi, distance, button side and language;
+ * typed in, chosen from Home Assistant or imported from garage.json.
  */
 public final class SettingsActivity extends Activity {
     private static final String FILE_NAME = "garage.json";
@@ -37,10 +38,15 @@ public final class SettingsActivity extends Activity {
     private static final int REQUEST_STORAGE = 1;
     private static final int PICK_FILE = 2;
     private static final int REQUEST_LOCATION = 3;
+    private static final int LOGIN = 4;
     private static final int MAX_FILE_SIZE = 16_384;
 
-    private EditText url, token, open, close, outer, inner, wifi, distance;
-    private Button left, right;
+    private EditText url, token, open, close, wifi, distance;
+    private final EditText[] doorName = new EditText[2], doorId = new EditText[2], doorState = new EditText[2];
+    private final EditText[] doorOpen = new EditText[2], doorClose = new EditText[2];
+    /** Everything of one door, and inside it what only makes sense with two. */
+    private final LinearLayout[] doorBox = new LinearLayout[2], pairBox = new LinearLayout[2];
+    private Button left, right, oneDoor, twoDoors, login;
     private TextView status;
     /** So that Android keeps what was typed when the language changes. */
     private int nextId = 1000;
@@ -88,11 +94,26 @@ public final class SettingsActivity extends Activity {
 
         int text = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
         url = field(fields, R.string.url_label, text | InputType.TYPE_TEXT_VARIATION_URI);
+        login = Ui.button(this, getString(R.string.log_in), Ui.WHITE, 18, v -> loginOrOut());
+        addSpaced(fields, login, m);
         token = field(fields, R.string.token_label, text | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        open = field(fields, R.string.script_open_label, text);
-        close = field(fields, R.string.script_close_label, text);
-        outer = field(fields, R.string.outer_state_label, text);
-        inner = field(fields, R.string.inner_state_label, text);
+        open = chooser(fields, getString(R.string.script_open_label), true);
+        close = chooser(fields, getString(R.string.script_close_label), true);
+        fields.addView(Ui.text(this, getString(R.string.doors_label), 16, Ui.GRAY));
+        LinearLayout counts = new LinearLayout(this);
+        oneDoor = option(counts, "1", Ui.NEUTRAL, () -> chooseDoorCount(1));
+        twoDoors = option(counts, "2", Ui.NEUTRAL, () -> chooseDoorCount(2));
+        addSpaced(fields, counts, m);
+        for (int i = 0; i < 2; i++) {
+            String number = String.valueOf(i + 1);
+            doorBox[i] = box(fields);
+            doorName[i] = field(doorBox[i], getString(R.string.door_name_label, number), text);
+            doorState[i] = chooser(doorBox[i], getString(R.string.door_state_label, number), false);
+            pairBox[i] = box(doorBox[i]);
+            doorOpen[i] = chooser(pairBox[i], getString(R.string.door_open_label, number), true);
+            doorClose[i] = chooser(pairBox[i], getString(R.string.door_close_label, number), true);
+            doorId[i] = field(pairBox[i], getString(R.string.door_id_label, number), text);
+        }
         wifi = field(fields, R.string.wifi_label, text);
         addSpaced(fields, Ui.button(this, getString(R.string.add_wifi), Ui.NEUTRAL, 18,
                 v -> addWifi()), m);
@@ -111,16 +132,50 @@ public final class SettingsActivity extends Activity {
         fields.addView(v, p);
     }
 
+    private LinearLayout box(LinearLayout parent) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        parent.addView(l, new LinearLayout.LayoutParams(-1, -2));
+        return l;
+    }
+
     private Button action(LinearLayout row, int name, int color, Runnable onRun) {
+        return option(row, getString(name), color, onRun);
+    }
+
+    private Button option(LinearLayout row, String name, int color, Runnable onRun) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
         p.rightMargin = Ui.dp(this, 12);
-        Button b = Ui.button(this, getString(name), color, 18, v -> onRun.run());
+        Button b = Ui.button(this, name, color, 18, v -> onRun.run());
         row.addView(b, p);
         return b;
     }
 
+    /** A field that can be typed or chosen from what Home Assistant has. */
+    private EditText chooser(LinearLayout fields, String name, boolean forAction) {
+        fields.addView(Ui.text(this, name, 16, Ui.GRAY));
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        EditText e = input(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        row.addView(e, new LinearLayout.LayoutParams(0, -2, 1));
+        row.addView(Ui.button(this, getString(R.string.choose), Ui.NEUTRAL, 18,
+                v -> choose(name, e, forAction)));
+        fields.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        return e;
+    }
+
     private EditText field(LinearLayout fields, int name, int type) {
-        fields.addView(Ui.text(this, getString(name), 16, Ui.GRAY));
+        return field(fields, getString(name), type);
+    }
+
+    private EditText field(LinearLayout fields, String name, int type) {
+        fields.addView(Ui.text(this, name, 16, Ui.GRAY));
+        EditText e = input(type);
+        fields.addView(e, new LinearLayout.LayoutParams(-1, -2));
+        return e;
+    }
+
+    private EditText input(int type) {
         EditText e = new EditText(this);
         e.setId(nextId++);
         e.setInputType(type);
@@ -130,22 +185,92 @@ public final class SettingsActivity extends Activity {
         e.setGravity(Gravity.CENTER_VERTICAL);
         e.setTextColor(Ui.WHITE);
         e.setHintTextColor(Ui.GRAY);
-        fields.addView(e, new LinearLayout.LayoutParams(-1, -2));
         return e;
     }
 
     private void show(AppSettings a) {
         url.setText(a.url);
-        // The saved token is never shown again.
-        token.setText("");
-        token.setHint(a.token.isEmpty() ? R.string.token_unset : R.string.token_saved);
-        open.setText(a.scriptOpen);
-        close.setText(a.scriptClose);
-        outer.setText(a.outerState);
-        inner.setText(a.innerState);
+        showConnection(a);
+        open.setText(a.openAll);
+        close.setText(a.closeAll);
+        for (int i = 0; i < 2; i++) {
+            doorName[i].setText(a.doorName[i]);
+            doorId[i].setText(a.doorId[i]);
+            doorState[i].setText(a.doorState[i]);
+            doorOpen[i].setText(a.doorOpen[i]);
+            doorClose[i].setText(a.doorClose[i]);
+        }
+        showDoorCount(a.doorCount);
         wifi.setText(a.homeWifi);
         distance.setText(String.valueOf(a.maxDistance));
         highlightSide(a.buttonSide);
+    }
+
+    private void showConnection(AppSettings a) {
+        // The saved token is never shown again.
+        token.setText("");
+        token.setHint(!a.refreshToken.isEmpty() ? R.string.token_logged_in
+                : a.token.isEmpty() ? R.string.token_unset : R.string.token_saved);
+        login.setText(a.refreshToken.isEmpty() ? R.string.log_in : R.string.log_out);
+    }
+
+    private void loginOrOut() {
+        AppSettings a = AppSettings.load(this);
+        if (!a.refreshToken.isEmpty()) {
+            String server = a.url, refresh = a.refreshToken;
+            a.refreshToken = "";
+            a.save(this);
+            showConnection(a);
+            say("", Ui.GRAY);
+            // Best effort: with no connection the login expires on its own.
+            new Thread(() -> HaAuth.logout(server, refresh, 8_000, 8_000)).start();
+            return;
+        }
+        try {
+            String address = Rules.url(url.getText().toString());
+            startActivityForResult(new Intent(this, LoginActivity.class)
+                    .putExtra(LoginActivity.EXTRA_URL, address), LOGIN);
+        } catch (Rules.Invalid e) {
+            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+        }
+    }
+
+    /** Lists what Home Assistant has for a field and saves the one that is picked. */
+    private void choose(String title, EditText target, boolean forAction) {
+        AppSettings a;
+        try {
+            a = readConnection();
+        } catch (Rules.Invalid e) {
+            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+            return;
+        }
+        say(getString(R.string.loading), Ui.GRAY);
+        new Thread(() -> {
+            HaClient.Response r = a.client().entities();
+            List<EntityList.Entry> found = r.ok() ? EntityList.choose(r.body, forAction) : null;
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                if (found == null) {
+                    // An answer that cannot be read is reported like any other error of the server.
+                    say(r.ok() ? getString(R.string.error_other, String.valueOf(r.code)) : Texts.message(this, r),
+                            Ui.ERROR_TEXT);
+                } else if (found.isEmpty()) {
+                    say(getString(R.string.no_entities), Ui.ERROR_TEXT);
+                } else {
+                    say("", Ui.GRAY);
+                    String[] names = new String[found.size()];
+                    for (int i = 0; i < names.length; i++) names[i] = found.get(i).label();
+                    new AlertDialog.Builder(this)
+                            .setTitle(title)
+                            .setItems(names, (d, which) -> {
+                                target.setText(found.get(which).id);
+                                save();
+                            })
+                            .setNegativeButton(R.string.cancel, null)
+                            .show();
+                }
+            });
+        }).start();
     }
 
     /** Side and language are saved as soon as they are chosen, without pressing Save. */
@@ -154,6 +279,24 @@ public final class SettingsActivity extends Activity {
         a.buttonSide = side;
         a.save(this);
         highlightSide(side);
+    }
+
+    /** Saved at once, like the side: it changes which fields there are. */
+    private void chooseDoorCount(int count) {
+        AppSettings a = AppSettings.load(this);
+        a.doorCount = count;
+        a.save(this);
+        showDoorCount(count);
+    }
+
+    /** With one door there is no second door and nothing needs its id. */
+    private void showDoorCount(int count) {
+        paintOption(oneDoor, count == 1);
+        paintOption(twoDoors, count == 2);
+        doorBox[1].setVisibility(count == 2 ? View.VISIBLE : View.GONE);
+        pairBox[0].setVisibility(count == 2 ? View.VISIBLE : View.GONE);
+        doorName[0].setHint(count == 1 ? R.string.door : R.string.outer_door);
+        doorName[1].setHint(R.string.inner_door);
     }
 
     private void highlightSide(String side) {
@@ -189,16 +332,35 @@ public final class SettingsActivity extends Activity {
                 .show();
     }
 
+    /** The address and how to get in; a typed token replaces the login. */
+    private AppSettings readConnection() {
+        AppSettings a = AppSettings.load(this);
+        a.changeUrl(Rules.url(url.getText().toString()));
+        String typed = token.getText().toString().trim();
+        if (!typed.isEmpty()) {
+            a.token = Rules.token(typed);
+            a.refreshToken = "";
+        }
+        if (!a.complete()) throw new Rules.Invalid(Rules.Field.LOGIN, "");
+        return a;
+    }
+
     /** Reads the fields; throws Rules.Invalid if any of them is wrong. */
     private AppSettings readFields() {
-        AppSettings a = AppSettings.load(this);
-        a.url = Rules.url(url.getText().toString());
-        String newValue = token.getText().toString();
-        a.token = Rules.token(newValue.trim().isEmpty() ? a.token : newValue);
-        a.scriptOpen = Rules.script(open.getText().toString());
-        a.scriptClose = Rules.script(close.getText().toString());
-        a.outerState = Rules.entity(outer.getText().toString());
-        a.innerState = Rules.entity(inner.getText().toString());
+        AppSettings a = readConnection();
+        a.openAll = Rules.action(open.getText().toString());
+        a.closeAll = Rules.action(close.getText().toString());
+        for (int i = 0; i < a.doorCount; i++) {
+            a.doorName[i] = Rules.doorName(doorName[i].getText().toString());
+            a.doorState[i] = Rules.entity(doorState[i].getText().toString());
+            if (a.doorCount == 2) {
+                a.doorId[i] = Rules.doorId(doorId[i].getText().toString());
+                a.doorOpen[i] = Rules.optionalAction(doorOpen[i].getText().toString());
+                a.doorClose[i] = Rules.optionalAction(doorClose[i].getText().toString());
+            }
+        }
+        Rules.distinctDoors(a.doorCount, a.doorId[0], a.doorId[1]);
+        Rules.doorActions(a.doorCount, a.openAll, a.closeAll, a.doorOpen, a.doorClose);
         a.homeWifi = wifi.getText().toString().trim();
         a.maxDistance = Rules.maxDistance(distance.getText().toString());
         return a;
@@ -232,7 +394,7 @@ public final class SettingsActivity extends Activity {
         if (save()) say(getString(R.string.wifi_saved, current), Ui.OK_TEXT);
     }
 
-    /** Read only: checks address, token, scripts and states without moving anything. */
+    /** Read only: checks address, login or token, actions and states without moving anything. */
     private void testConnection() {
         AppSettings a;
         try {
@@ -243,11 +405,18 @@ public final class SettingsActivity extends Activity {
         }
         say(getString(R.string.testing), Ui.GRAY);
         new Thread(() -> {
-            HaClient ha = new HaClient(a.url, a.token);
+            HaClient ha = a.client();
             HaClient.Response failure = null;
             String failedEntity = null;
-            for (String e : new String[] {"script." + a.scriptOpen, "script." + a.scriptClose,
-                    a.outerState, a.innerState}) {
+            List<String> entities = new ArrayList<>();
+            entities.add(a.openAll);
+            entities.add(a.closeAll);
+            for (int i = 0; i < a.doorCount; i++) {
+                entities.add(a.doorState[i]);
+                if (a.doorCount == 2 && !a.doorOpen[i].isEmpty()) entities.add(a.doorOpen[i]);
+                if (a.doorCount == 2 && !a.doorClose[i].isEmpty()) entities.add(a.doorClose[i]);
+            }
+            for (String e : entities) {
                 HaClient.Response r = ha.status(e);
                 if (!r.ok()) {
                     failure = r;
@@ -326,6 +495,18 @@ public final class SettingsActivity extends Activity {
 
     @Override
     protected void onActivityResult(int code, int result, Intent picked) {
+        if (code == LOGIN) {
+            if (result == RESULT_OK) {
+                // Only the connection fields: whatever else was being typed stays.
+                AppSettings a = AppSettings.load(this);
+                url.setText(a.url);
+                showConnection(a);
+                say(getString(R.string.logged_in), Ui.OK_TEXT);
+            } else if (result == LoginActivity.RESULT_FAILED) {
+                say(getString(R.string.login_failed), Ui.ERROR_TEXT);
+            }
+            return;
+        }
         if (code != PICK_FILE || result != RESULT_OK || picked == null || picked.getData() == null) return;
         try (InputStream in = getContentResolver().openInputStream(picked.getData())) {
             apply(in);

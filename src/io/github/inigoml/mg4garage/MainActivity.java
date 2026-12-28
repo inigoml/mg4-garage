@@ -1,4 +1,4 @@
-package home.garage;
+package io.github.inigoml.mg4garage;
 
 import android.Manifest;
 import android.app.Activity;
@@ -35,7 +35,8 @@ public final class MainActivity extends Activity implements LocationListener {
     private static final long GPS_WAIT_MS = 8_000;
     private static final long POLL_INTERVAL_MS = 2_000;
     private static final int REQUEST_LOCATION = 1;
-    private static final String[] DOORS = {Rules.OUTER, Rules.INNER};
+    /** Stands for every door, where one is named by its position. */
+    private static final int ALL = -1;
 
     /** Link with Home Assistant, according to the last state poll. */
     private enum Link { CONNECTING, CONNECTED, NO_CONNECTION, TOKEN_REJECTED }
@@ -48,8 +49,8 @@ public final class MainActivity extends Activity implements LocationListener {
     private Location lastLocation;
     /** Home coordinates while an opening waits for a position; null when none is waiting. */
     private double[] pendingHome;
-    /** Door of that waiting opening; null = both. */
-    private String pendingDoor;
+    /** Door of that waiting opening, or ALL. */
+    private int pendingDoor;
     /** Changes when leaving the screen: a half-done opening must not finish in the background. */
     private int generation;
     /** Changes when the polls in flight stop being valid. */
@@ -64,10 +65,14 @@ public final class MainActivity extends Activity implements LocationListener {
     private boolean busy;
     private final Rules.DoorState[] doorStates = {Rules.DoorState.NO_DATA, Rules.DoorState.NO_DATA};
     private Link link = Link.CONNECTING;
+    /** Polls in a row refused for the login or token. */
+    private int refusals;
     private String statusText = "";
     private int statusColor = Ui.GRAY;
 
     private final List<View> commandButtons = new ArrayList<>();
+    /** Doors on screen, as set up when it was built. */
+    private int doorCount = 2;
     private final DoorView[] doorViews = new DoorView[2];
     private final TextView[] labels = new TextView[2];
     private TextView status;
@@ -153,6 +158,7 @@ public final class MainActivity extends Activity implements LocationListener {
         doorStates[0] = Rules.DoorState.NO_DATA;
         doorStates[1] = Rules.DoorState.NO_DATA;
         link = Link.CONNECTING;
+        refusals = 0;
     }
 
     /** Polls now, dropping whatever was in progress. */
@@ -168,21 +174,25 @@ public final class MainActivity extends Activity implements LocationListener {
         int mine = pollGeneration;
         reader.execute(() -> {
             if (mine != pollGeneration) return;
-            HaClient ha = new HaClient(a.url, a.token, 5_000, 5_000);
-            HaClient.Response outer = ha.status(a.outerState);
-            // With no connection there is no point waiting again for the second door.
-            HaClient.Response inner = answered(outer) ? ha.status(a.innerState) : outer;
-            Rules.DoorState e = readDoor(outer);
-            Rules.DoorState i = readDoor(inner);
-            Link newValue = linkFor(inner);
+            HaClient ha = a.client(5_000, 5_000);
+            HaClient.Response first = ha.status(a.doorState[0]);
+            HaClient.Response last = first;
+            Rules.DoorState[] read = {readDoor(first), Rules.DoorState.NO_DATA};
+            if (a.doorCount == 2) {
+                // With no connection there is no point waiting again for the second door.
+                if (answered(first)) last = ha.status(a.doorState[1]);
+                read[1] = readDoor(last);
+            }
+            Link newValue = linkFor(last);
             runOnUiThread(() -> {
                 if (mine != pollGeneration) return;
-                doorStates[0] = e;
-                doorStates[1] = i;
+                doorStates[0] = read[0];
+                doorStates[1] = read[1];
                 link = newValue;
+                refusals = newValue == Link.TOKEN_REJECTED ? refusals + 1 : 0;
                 render();
                 handler.removeCallbacks(poll);
-                handler.postDelayed(poll, POLL_INTERVAL_MS);
+                if (Rules.keepPolling(refusals)) handler.postDelayed(poll, POLL_INTERVAL_MS);
             });
         });
     }
@@ -207,13 +217,13 @@ public final class MainActivity extends Activity implements LocationListener {
 
     // --- Commands ---
 
-    private void pressClose(String door) {
+    private void pressClose(int door) {
         AppSettings a = AppSettings.load(this);
         if (settingsMissing(a)) return;
         send(a, false, door);
     }
 
-    private void pressOpen(String door) {
+    private void pressOpen(int door) {
         AppSettings a = AppSettings.load(this);
         if (settingsMissing(a)) return;
         if (a.maxDistance == 0 || onHomeWifi(this, a)) {
@@ -225,7 +235,7 @@ public final class MainActivity extends Activity implements LocationListener {
         say(getString(R.string.checking_distance), Ui.GRAY);
         int mine = generation;
         network.execute(() -> {
-            HaClient.Response r = new HaClient(a.url, a.token).status("zone.home");
+            HaClient.Response r = a.client().status("zone.home");
             double[] home = r.ok() ? coordinates(r.body) : null;
             runOnUiThread(() -> {
                 if (mine != generation) return;
@@ -268,7 +278,7 @@ public final class MainActivity extends Activity implements LocationListener {
         handler.removeCallbacks(waitTimeout);
         double[] home = pendingHome;
         pendingHome = null;
-        String door = pendingDoor;
+        int door = pendingDoor;
         busy(false);
 
         AppSettings a = AppSettings.load(this);
@@ -295,15 +305,15 @@ public final class MainActivity extends Activity implements LocationListener {
     }
 
     /** l and d are null if the car has never reported its position. */
-    private void confirm(AppSettings a, String door, Location l, Double d) {
+    private void confirm(AppSettings a, int door, Location l, Double d) {
         String detail = getString(R.string.no_previous_position);
         if (l != null && d != null) {
             String when = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT,
                     Texts.language(this)).format(new Date(time(l)));
             detail = getString(R.string.last_position, metres(d), when);
         }
-        String question = door == null ? getString(R.string.ask_open)
-                : getString(R.string.ask_open_door, doorName(door));
+        String question = door == ALL ? getString(R.string.ask_open)
+                : getString(R.string.ask_open_door, doorName(a, door));
         say(getString(R.string.no_gps_now), Ui.GRAY);
         String no = getString(R.string.not_opened);
         dialog = new AlertDialog.Builder(this)
@@ -315,14 +325,16 @@ public final class MainActivity extends Activity implements LocationListener {
                 .show();
     }
 
-    private void send(AppSettings a, boolean opens, String door) {
+    private void send(AppSettings a, boolean opens, int door) {
         String name = getString(opens ? R.string.open : R.string.close)
-                + (door == null ? "" : " · " + doorName(door));
-        String script = opens ? a.scriptOpen : a.scriptClose;
+                + (door == ALL ? "" : " · " + doorName(a, door));
+        String all = opens ? a.openAll : a.closeAll;
+        String[] command = door == ALL ? new String[] {all, null}
+                : Rules.command(all, opens ? a.doorOpen[door] : a.doorClose[door], a.doorId[door]);
         busy(true);
         say(getString(R.string.sending, name), Ui.GRAY);
         network.execute(() -> {
-            HaClient.Response r = new HaClient(a.url, a.token).runScript(script, door);
+            HaClient.Response r = a.client().run(command[0], opens, command[1]);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 busy(false);
@@ -333,8 +345,10 @@ public final class MainActivity extends Activity implements LocationListener {
         });
     }
 
-    private String doorName(String door) {
-        return getString(door.equals(Rules.OUTER) ? R.string.outer_door : R.string.inner_door);
+    private String doorName(AppSettings a, int door) {
+        if (!a.doorName[door].isEmpty()) return a.doorName[door];
+        if (a.doorCount == 1) return getString(R.string.door);
+        return getString(door == 0 ? R.string.outer_door : R.string.inner_door);
     }
 
     // --- Position ---
@@ -416,6 +430,9 @@ public final class MainActivity extends Activity implements LocationListener {
 
     private void build() {
         commandButtons.clear();
+        AppSettings settings = AppSettings.load(this);
+        doorCount = settings.doorCount;
+        if (doorCount == 1) onDoors = false;
         int m = Ui.dp(this, 16);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -424,7 +441,7 @@ public final class MainActivity extends Activity implements LocationListener {
         root.addView(header(), new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams middle = new LinearLayout.LayoutParams(-1, 0, 1);
         middle.topMargin = m / 2;
-        root.addView(onDoors ? doorsView() : mainView(), middle);
+        root.addView(onDoors ? doorsView(settings) : mainView(settings), middle);
 
         status = Ui.text(this, "", 20, Ui.GRAY);
         status.setGravity(Gravity.CENTER);
@@ -464,37 +481,40 @@ public final class MainActivity extends Activity implements LocationListener {
         return row;
     }
 
-    private View mainView() {
+    private View mainView(AppSettings settings) {
         LinearLayout actions = Ui.card(this);
         LinearLayout both = new LinearLayout(this);
-        String detail = getString(R.string.both_doors);
+        String detail = doorCount == 2 ? getString(R.string.both_doors) : null;
         addHalf(both, command(Ui.action(this, true, getString(R.string.open), detail, 72, 40,
-                v -> pressOpen(null))), 0);
+                v -> pressOpen(ALL))), 0);
         addHalf(both, command(Ui.action(this, false, getString(R.string.close), detail, 72, 40,
-                v -> pressClose(null))), 1);
+                v -> pressClose(ALL))), 1);
         actions.addView(both, new LinearLayout.LayoutParams(-1, 0, 1));
-        Button single = Ui.button(this, getString(R.string.door_by_door) + "  ›", Ui.WHITE, 22,
-                v -> showDoors(true));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = Ui.dp(this, 12);
-        actions.addView(single, p);
+        if (doorCount == 2) {
+            Button single = Ui.button(this, getString(R.string.door_by_door) + "  ›", Ui.WHITE, 22,
+                    v -> showDoors(true));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+            p.topMargin = Ui.dp(this, 12);
+            actions.addView(single, p);
+        }
 
         LinearLayout doors = Ui.card(this);
         doors.setOrientation(LinearLayout.HORIZONTAL);
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < doorCount; i++) {
             LinearLayout column = new LinearLayout(this);
             column.setOrientation(LinearLayout.VERTICAL);
             doorViews[i] = new DoorView(this);
             column.addView(doorViews[i], new LinearLayout.LayoutParams(-1, 0, 1));
-            column.addView(Ui.autoSizeLabel(this, doorName(DOORS[i]), 20, Ui.GRAY),
+            column.addView(Ui.autoSizeLabel(this, doorName(settings, i), 20, Ui.GRAY),
                     new LinearLayout.LayoutParams(-1, Ui.dp(this, 32)));
             labels[i] = Ui.autoSizeLabel(this, "", 30, Ui.WHITE);
             column.addView(labels[i], new LinearLayout.LayoutParams(-1, Ui.dp(this, 48)));
-            addHalf(doors, column, i);
+            if (doorCount == 2) addHalf(doors, column, i);
+            else doors.addView(column, new LinearLayout.LayoutParams(-1, -1));
         }
 
         LinearLayout row = new LinearLayout(this);
-        boolean right = AppSettings.load(this).buttonSide.equals("right");
+        boolean right = settings.buttonSide.equals("right");
         addHalf(row, right ? doors : actions, 0);
         addHalf(row, right ? actions : doors, 1);
         // Left and right are the car's sides, not the reading direction.
@@ -502,14 +522,14 @@ public final class MainActivity extends Activity implements LocationListener {
         return row;
     }
 
-    private View doorsView() {
+    private View doorsView(AppSettings settings) {
         LinearLayout row = new LinearLayout(this);
         for (int i = 0; i < 2; i++) {
-            String door = DOORS[i];
+            int door = i;
             LinearLayout card = Ui.card(this);
             LinearLayout title = new LinearLayout(this);
             title.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = Ui.autoSizeLabel(this, doorName(door), 26, Ui.WHITE);
+            TextView name = Ui.autoSizeLabel(this, doorName(settings, door), 26, Ui.WHITE);
             name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             title.addView(name, new LinearLayout.LayoutParams(0, -1, 1));
             labels[i] = Ui.autoSizeLabel(this, "", 26, Ui.WHITE);
@@ -548,7 +568,7 @@ public final class MainActivity extends Activity implements LocationListener {
 
     /** Puts what is in memory on the views. */
     private void render() {
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < doorCount; i++) {
             doorViews[i].show(doorStates[i]);
             labels[i].setText(Texts.doorState(doorStates[i]));
             labels[i].setTextColor(doorStates[i] == Rules.DoorState.CLOSED ? Ui.GREEN

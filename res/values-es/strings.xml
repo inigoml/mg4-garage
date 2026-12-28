@@ -36,15 +36,15 @@
     <string name="sending">%1$s: enviando la orden…</string>
     <string name="sent">%1$s: orden enviada ✓</string>
     <string name="ok">Correcto</string>
-    <string name="error_token">Home Assistant no acepta el token. Revísalo en Ajustes.</string>
-    <string name="error_not_found">Home Assistant no encuentra ese script. Revísalo en Ajustes.</string>
+    <string name="error_token">Home Assistant no acepta la sesión o el token. Revísalo en Ajustes.</string>
+    <string name="error_not_found">Home Assistant no encuentra ese script o cover. Revísalo en Ajustes.</string>
     <string name="error_no_connection">No hay conexión con Home Assistant. No se ha enviado la orden.</string>
     <string name="error_certificate">La conexión segura ha fallado. Revisa la fecha del coche y la dirección.</string>
     <string name="error_no_response">Home Assistant no ha contestado a tiempo. La orden puede haber llegado: mira la puerta.</string>
     <string name="error_other">Home Assistant ha devuelto un error (%1$s).</string>
     <string name="invalid_url">La dirección debe ser del tipo https://mi-casa.ejemplo.com</string>
     <string name="invalid_token">El token no parece un token de larga duración de Home Assistant</string>
-    <string name="invalid_script">Nombre de script no válido: %1$s</string>
+    <string name="invalid_script">Script o cover no válido: %1$s</string>
     <string name="invalid_entity">Entidad de estado no válida: %1$s</string>
     <string name="invalid_distance">La distancia debe ser un número de metros (0 = sin límite)</string>
     <string name="invalid_json">garage.json no tiene un formato válido</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Idioma</string>
     <string name="car_language">El del coche</string>
     <string name="url_label">Dirección de Home Assistant (https://…)</string>
-    <string name="token_label">Token de larga duración</string>
+    <string name="token_label">Token de larga duración (solo si no inicias sesión)</string>
     <string name="token_unset">Sin configurar</string>
     <string name="token_saved">Guardado (escribe otro para cambiarlo)</string>
-    <string name="script_open_label">Script para abrir</string>
-    <string name="script_close_label">Script para cerrar</string>
-    <string name="outer_state_label">Estado de la puerta exterior</string>
-    <string name="inner_state_label">Estado de la puerta interior</string>
+    <string name="script_open_label">Abrir: script o cover</string>
+    <string name="script_close_label">Cerrar: script o cover</string>
+    <string name="doors_label">Número de puertas</string>
+    <string name="door">Puerta</string>
+    <string name="door_name_label">Puerta %1$s: nombre (opcional)</string>
+    <string name="door_id_label">Puerta %1$s: id que recibe el script</string>
+    <string name="door_state_label">Puerta %1$s: entidad de estado</string>
+    <string name="invalid_door_id">Id de puerta no válido: %1$s</string>
+    <string name="same_door_id">Las dos puertas necesitan ids distintos</string>
     <string name="wifi_label">Wifi de casa: conectado a ella, abre sin preguntar</string>
     <string name="add_wifi">Añadir la wifi actual</string>
     <string name="distance_label">Distancia máxima a casa para abrir, en metros (0 = sin límite)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">No se puede leer el archivo elegido</string>
     <string name="file_not_found">No encuentro %1$s. Cópialo a la carpeta Download del coche.</string>
     <string name="imported">Importado y guardado. Borra %1$s: contiene el token.</string>
+    <string name="log_in">Iniciar sesión en Home Assistant</string>
+    <string name="log_out">Cerrar sesión</string>
+    <string name="logged_in">Sesión iniciada</string>
+    <string name="token_logged_in">No hace falta: has iniciado sesión</string>
+    <string name="login_failed">No se ha podido iniciar sesión. Revisa la dirección o usa un token de larga duración.</string>
+    <string name="need_login">Primero inicia sesión o pega un token</string>
+    <string name="choose">Elegir…</string>
+    <string name="loading">Cargando…</string>
+    <string name="no_entities">Home Assistant no tiene nada que elegir para este campo</string>
+    <string name="door_open_label">Puerta %1$s: script o cover propio para abrir (opcional)</string>
+    <string name="door_close_label">Puerta %1$s: script o cover propio para cerrar (opcional)</string>
+    <string name="door_action_needed">La puerta %1$s necesita su propio script o cover para abrir y para cerrar</string>
 </resources>

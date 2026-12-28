@@ -23,15 +23,16 @@ On the first build a new key is created in `signing/` (ignored by git). **Back i
 The build runs them. On their own:
 
 ```powershell
-javac -encoding UTF-8 --release 11 -d out src/home/garage/Rules.java src/home/garage/HaClient.java test/home/garage/Tests.java
-java -cp out home.garage.Tests res
+javac -encoding UTF-8 --release 11 -d out src/io/github/inigoml/mg4garage/Rules.java src/io/github/inigoml/mg4garage/HaClient.java src/io/github/inigoml/mg4garage/HaAuth.java test/io/github/inigoml/mg4garage/Tests.java
+java -cp out io.github.inigoml.mg4garage.Tests res
 ```
 
-They cover the rules (validation, door state, language, distance, decision to open, migration from 1.1), the HTTP client against a local HTTPS server (bodies, errors, redirects, no retries) and the translations (same keys and placeholders in every language).
+They cover the rules (validation, door state, what to run for each door, which entities to list, language, distance, decision to open, the keys of old settings files), the HTTP client and the login against a local HTTP server (requests, errors, redirects, no retries, token renewal) and the translations (same keys and placeholders in every language).
 
 The screens are not covered by automated tests. Check them on the car or on an emulator of 1920×720 against a Home Assistant you can safely operate:
 
-- [ ] Each door button moves the right door.
+- [ ] Each door button moves the right door, with one door and with two.
+- [ ] Log in, pick entities from the lists, and log out.
 - [ ] Far from home it does not open; with location off it asks.
 - [ ] With the server down the doors show "No data".
 - [ ] Nothing is requested while the app is in the background.
@@ -62,7 +63,8 @@ gh release create vX.Y mg4-garage-X.Y.apk --title "MG4 Garage X.Y" --notes-file 
 
 - Voice commands with MG4 Voice.
 - A look closer to MG4 Launcher.
-- English names in the Home Assistant contract, accepting the current ones too.
+- English names in the example package, accepting the current ones too.
+- Listing the entities by area.
 - Door contact sensors instead of a calculated state.
 
 ## Conventions

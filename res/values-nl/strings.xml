@@ -36,15 +36,15 @@
     <string name="sending">%1$s: opdracht wordt verzonden…</string>
     <string name="sent">%1$s: opdracht verzonden ✓</string>
     <string name="ok">In orde</string>
-    <string name="error_token">Home Assistant accepteert het token niet. Controleer het in Instellingen.</string>
-    <string name="error_not_found">Home Assistant vindt dat script niet. Controleer het in Instellingen.</string>
+    <string name="error_token">Home Assistant accepteert de login of het token niet. Controleer in Instellingen.</string>
+    <string name="error_not_found">Home Assistant vindt dat script of die cover niet. Controleer in Instellingen.</string>
     <string name="error_no_connection">Geen verbinding met Home Assistant. De opdracht is niet verzonden.</string>
     <string name="error_certificate">De beveiligde verbinding is mislukt. Controleer de datum van de auto en het adres.</string>
     <string name="error_no_response">Home Assistant antwoordde niet op tijd. De opdracht kan zijn aangekomen: kijk naar de deur.</string>
     <string name="error_other">Home Assistant gaf een fout terug (%1$s).</string>
     <string name="invalid_url">Het adres moet zijn zoals https://mijn-huis.voorbeeld.com</string>
     <string name="invalid_token">Dit lijkt geen langlevend token van Home Assistant</string>
-    <string name="invalid_script">Ongeldige scriptnaam: %1$s</string>
+    <string name="invalid_script">Ongeldig script of ongeldige cover: %1$s</string>
     <string name="invalid_entity">Ongeldige statusentiteit: %1$s</string>
     <string name="invalid_distance">De afstand moet een aantal meters zijn (0 = geen limiet)</string>
     <string name="invalid_json">garage.json heeft geen geldige indeling</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Taal</string>
     <string name="car_language">Taal van de auto</string>
     <string name="url_label">Adres van Home Assistant (https://…)</string>
-    <string name="token_label">Langlevend token</string>
+    <string name="token_label">Langlevend token (alleen als je niet inlogt)</string>
     <string name="token_unset">Niet ingesteld</string>
     <string name="token_saved">Opgeslagen (typ een ander om te wijzigen)</string>
-    <string name="script_open_label">Script om te openen</string>
-    <string name="script_close_label">Script om te sluiten</string>
-    <string name="outer_state_label">Status van de buitendeur</string>
-    <string name="inner_state_label">Status van de binnendeur</string>
+    <string name="script_open_label">Openen: script of cover</string>
+    <string name="script_close_label">Sluiten: script of cover</string>
+    <string name="doors_label">Aantal deuren</string>
+    <string name="door">Deur</string>
+    <string name="door_name_label">Deur %1$s: naam (optioneel)</string>
+    <string name="door_id_label">Deur %1$s: id voor het script</string>
+    <string name="door_state_label">Deur %1$s: statusentiteit</string>
+    <string name="invalid_door_id">Ongeldige deur-id: %1$s</string>
+    <string name="same_door_id">De twee deuren moeten verschillende id\'s hebben</string>
     <string name="wifi_label">Wifi thuis: bij verbinding gaat hij open zonder te vragen</string>
     <string name="add_wifi">Huidige wifi toevoegen</string>
     <string name="distance_label">Maximale afstand tot huis om te openen, in meters (0 = geen limiet)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Kan het gekozen bestand niet lezen</string>
     <string name="file_not_found">%1$s niet gevonden. Kopieer het naar de map Download van de auto.</string>
     <string name="imported">Geïmporteerd en opgeslagen. Verwijder %1$s: het bevat het token.</string>
+    <string name="log_in">Inloggen bij Home Assistant</string>
+    <string name="log_out">Uitloggen</string>
+    <string name="logged_in">Ingelogd</string>
+    <string name="token_logged_in">Niet nodig: je bent ingelogd</string>
+    <string name="login_failed">Inloggen is niet gelukt. Controleer het adres of gebruik een langlevend token.</string>
+    <string name="need_login">Log eerst in of plak een token</string>
+    <string name="choose">Kiezen…</string>
+    <string name="loading">Laden…</string>
+    <string name="no_entities">Home Assistant heeft niets te kiezen voor dit veld</string>
+    <string name="door_open_label">Deur %1$s: eigen script of cover om te openen (optioneel)</string>
+    <string name="door_close_label">Deur %1$s: eigen script of cover om te sluiten (optioneel)</string>
+    <string name="door_action_needed">Deur %1$s heeft een eigen script of cover nodig om te openen en te sluiten</string>
 </resources>

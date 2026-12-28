@@ -36,15 +36,15 @@
     <string name="sending">%1$s: αποστολή εντολής…</string>
     <string name="sent">%1$s: η εντολή στάλθηκε ✓</string>
     <string name="ok">Εντάξει</string>
-    <string name="error_token">Το Home Assistant δεν δέχεται το token. Ελέγξτε το στις Ρυθμίσεις.</string>
-    <string name="error_not_found">Το Home Assistant δεν βρίσκει αυτό το script. Ελέγξτε το στις Ρυθμίσεις.</string>
+    <string name="error_token">Το Home Assistant δεν δέχεται τη σύνδεση ή το token. Ελέγξτε στις Ρυθμίσεις.</string>
+    <string name="error_not_found">Το Home Assistant δεν βρίσκει αυτό το script ή cover. Ελέγξτε το στις Ρυθμίσεις.</string>
     <string name="error_no_connection">Δεν υπάρχει σύνδεση με το Home Assistant. Η εντολή δεν στάλθηκε.</string>
     <string name="error_certificate">Η ασφαλής σύνδεση απέτυχε. Ελέγξτε την ημερομηνία του αυτοκινήτου και τη διεύθυνση.</string>
     <string name="error_no_response">Το Home Assistant δεν απάντησε εγκαίρως. Η εντολή ίσως έφτασε: κοιτάξτε την πόρτα.</string>
     <string name="error_other">Το Home Assistant επέστρεψε σφάλμα (%1$s).</string>
     <string name="invalid_url">Η διεύθυνση πρέπει να είναι της μορφής https://my-home.example.com</string>
     <string name="invalid_token">Το token δεν μοιάζει με token μακράς διάρκειας του Home Assistant</string>
-    <string name="invalid_script">Μη έγκυρο όνομα script: %1$s</string>
+    <string name="invalid_script">Μη έγκυρο script ή cover: %1$s</string>
     <string name="invalid_entity">Μη έγκυρη οντότητα κατάστασης: %1$s</string>
     <string name="invalid_distance">Η απόσταση πρέπει να είναι αριθμός μέτρων (0 = χωρίς όριο)</string>
     <string name="invalid_json">Το garage.json δεν έχει έγκυρη μορφή</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Γλώσσα</string>
     <string name="car_language">Του αυτοκινήτου</string>
     <string name="url_label">Διεύθυνση του Home Assistant (https://…)</string>
-    <string name="token_label">Token μακράς διάρκειας</string>
+    <string name="token_label">Token μακράς διάρκειας (μόνο χωρίς σύνδεση)</string>
     <string name="token_unset">Δεν έχει οριστεί</string>
     <string name="token_saved">Αποθηκευμένο (γράψτε άλλο για αλλαγή)</string>
-    <string name="script_open_label">Script ανοίγματος</string>
-    <string name="script_close_label">Script κλεισίματος</string>
-    <string name="outer_state_label">Κατάσταση εξωτερικής πόρτας</string>
-    <string name="inner_state_label">Κατάσταση εσωτερικής πόρτας</string>
+    <string name="script_open_label">Άνοιγμα: script ή cover</string>
+    <string name="script_close_label">Κλείσιμο: script ή cover</string>
+    <string name="doors_label">Αριθμός θυρών</string>
+    <string name="door">Πόρτα</string>
+    <string name="door_name_label">Πόρτα %1$s: όνομα (προαιρετικό)</string>
+    <string name="door_id_label">Πόρτα %1$s: αναγνωριστικό για το script</string>
+    <string name="door_state_label">Πόρτα %1$s: οντότητα κατάστασης</string>
+    <string name="invalid_door_id">Μη έγκυρο αναγνωριστικό πόρτας: %1$s</string>
+    <string name="same_door_id">Οι δύο πόρτες χρειάζονται διαφορετικά αναγνωριστικά</string>
     <string name="wifi_label">Wi-Fi σπιτιού: όταν συνδέεται, ανοίγει χωρίς ερώτηση</string>
     <string name="add_wifi">Προσθήκη του τρέχοντος Wi-Fi</string>
     <string name="distance_label">Μέγιστη απόσταση από το σπίτι για άνοιγμα, σε μέτρα (0 = χωρίς όριο)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Δεν είναι δυνατή η ανάγνωση του αρχείου</string>
     <string name="file_not_found">Το %1$s δεν βρέθηκε. Αντιγράψτε το στον φάκελο Download του αυτοκινήτου.</string>
     <string name="imported">Έγινε εισαγωγή και αποθήκευση. Διαγράψτε το %1$s: περιέχει το token.</string>
+    <string name="log_in">Σύνδεση στο Home Assistant</string>
+    <string name="log_out">Αποσύνδεση</string>
+    <string name="logged_in">Συνδεθήκατε</string>
+    <string name="token_logged_in">Δεν χρειάζεται: έχετε συνδεθεί</string>
+    <string name="login_failed">Η σύνδεση δεν πέτυχε. Ελέγξτε τη διεύθυνση ή χρησιμοποιήστε token μακράς διάρκειας.</string>
+    <string name="need_login">Πρώτα συνδεθείτε ή επικολλήστε ένα token</string>
+    <string name="choose">Επιλογή…</string>
+    <string name="loading">Φόρτωση…</string>
+    <string name="no_entities">Το Home Assistant δεν έχει κάτι να επιλέξετε για αυτό το πεδίο</string>
+    <string name="door_open_label">Πόρτα %1$s: δικό της script ή cover για άνοιγμα (προαιρετικό)</string>
+    <string name="door_close_label">Πόρτα %1$s: δικό της script ή cover για κλείσιμο (προαιρετικό)</string>
+    <string name="door_action_needed">Η πόρτα %1$s χρειάζεται δικό της script ή cover για άνοιγμα και κλείσιμο</string>
 </resources>

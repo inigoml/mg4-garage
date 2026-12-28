@@ -36,15 +36,15 @@
     <string name="sending">%1$s: sending the command…</string>
     <string name="sent">%1$s: command sent ✓</string>
     <string name="ok">OK</string>
-    <string name="error_token">Home Assistant does not accept the token. Check it in Settings.</string>
-    <string name="error_not_found">Home Assistant cannot find that script. Check it in Settings.</string>
+    <string name="error_token">Home Assistant does not accept the login or token. Check it in Settings.</string>
+    <string name="error_not_found">Home Assistant cannot find that script or cover. Check it in Settings.</string>
     <string name="error_no_connection">No connection to Home Assistant. The command has not been sent.</string>
     <string name="error_certificate">The secure connection failed. Check the car\'s date and the address.</string>
     <string name="error_no_response">Home Assistant did not answer in time. The command may have arrived: look at the door.</string>
     <string name="error_other">Home Assistant returned an error (%1$s).</string>
     <string name="invalid_url">The address must look like https://my-home.example.com</string>
     <string name="invalid_token">The token does not look like a Home Assistant long-lived token</string>
-    <string name="invalid_script">Invalid script name: %1$s</string>
+    <string name="invalid_script">Invalid script or cover: %1$s</string>
     <string name="invalid_entity">Invalid state entity: %1$s</string>
     <string name="invalid_distance">The distance must be a number of metres (0 = no limit)</string>
     <string name="invalid_json">garage.json is not valid</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Language</string>
     <string name="car_language">Car language</string>
     <string name="url_label">Home Assistant address (https://…)</string>
-    <string name="token_label">Long-lived token</string>
+    <string name="token_label">Long-lived token (only if you do not log in)</string>
     <string name="token_unset">Not set</string>
     <string name="token_saved">Saved (type another one to change it)</string>
-    <string name="script_open_label">Script to open</string>
-    <string name="script_close_label">Script to close</string>
-    <string name="outer_state_label">State of the outer door</string>
-    <string name="inner_state_label">State of the inner door</string>
+    <string name="script_open_label">Open: script or cover</string>
+    <string name="script_close_label">Close: script or cover</string>
+    <string name="doors_label">Number of doors</string>
+    <string name="door">Door</string>
+    <string name="door_name_label">Door %1$s: name (optional)</string>
+    <string name="door_id_label">Door %1$s: id sent to the script</string>
+    <string name="door_state_label">Door %1$s: state entity</string>
+    <string name="invalid_door_id">Invalid door id: %1$s</string>
+    <string name="same_door_id">The two doors need different ids</string>
     <string name="wifi_label">Home Wi-Fi: when connected to it, opens without asking</string>
     <string name="add_wifi">Add the current Wi-Fi</string>
     <string name="distance_label">Maximum distance from home to open, in metres (0 = no limit)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Cannot read the chosen file</string>
     <string name="file_not_found">%1$s not found. Copy it to the car\'s Download folder.</string>
     <string name="imported">Imported and saved. Delete %1$s: it contains the token.</string>
+    <string name="log_in">Log in to Home Assistant</string>
+    <string name="log_out">Log out</string>
+    <string name="logged_in">Logged in</string>
+    <string name="token_logged_in">Not needed: you are logged in</string>
+    <string name="login_failed">The login did not work. Check the address, or use a long-lived token.</string>
+    <string name="need_login">Log in or paste a token first</string>
+    <string name="choose">Choose…</string>
+    <string name="loading">Loading…</string>
+    <string name="no_entities">Home Assistant has nothing to choose for this field</string>
+    <string name="door_open_label">Door %1$s: own script or cover to open (optional)</string>
+    <string name="door_close_label">Door %1$s: own script or cover to close (optional)</string>
+    <string name="door_action_needed">Door %1$s needs its own script or cover to open and to close</string>
 </resources>

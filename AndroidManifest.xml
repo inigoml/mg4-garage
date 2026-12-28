@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The application id stays "casa.garaje", as in version 1.1: a new one would install a second app
-     without the token or the settings. The code lives in home.garage. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="casa.garaje"
+    package="io.github.inigoml.mg4garage"
     android:versionCode="3"
     android:versionName="2.0">
 
@@ -27,25 +25,25 @@
         android:usesCleartextTraffic="false">
 
         <activity
-            android:name="home.garage.MainActivity"
-            android:exported="false"
+            android:name="io.github.inigoml.mg4garage.MainActivity"
+            android:exported="true"
             android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density" />
-
-        <!-- The entry point keeps the name it had in 1.1, so that launcher tabs and shortcuts still work. -->
-        <activity-alias
-            android:name="casa.garaje.PantallaPrincipal"
-            android:targetActivity="home.garage.MainActivity"
-            android:exported="true">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity-alias>
+        </activity>
 
         <activity
-            android:name="home.garage.SettingsActivity"
+            android:name="io.github.inigoml.mg4garage.SettingsActivity"
             android:label="@string/settings"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density" />
+
+        <activity
+            android:name="io.github.inigoml.mg4garage.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density" />

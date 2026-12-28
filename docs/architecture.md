@@ -2,7 +2,7 @@
 
 ## Goals and constraints
 
-- Operate two garage doors from the car in one tap, and show how each one is.
+- Operate one or two garage doors from the car in one tap, and show how each one is.
 - Never open by accident; never lock anyone in.
 - Small and auditable: plain Java, no libraries, no Gradle. One PowerShell script builds it.
 - Android 7 or later (`minSdk 24`, `targetSdk 28`).
@@ -12,23 +12,26 @@
 ```
 AndroidManifest.xml
 build.ps1                  build, test and sign
-src/home/garage/
+src/io/github/inigoml/mg4garage/
   Rules.java               decisions and validation; no Android dependencies
   HaClient.java            Home Assistant REST client; no Android dependencies
+  HaAuth.java              login with a user (OAuth 2, PKCE) and access tokens; no Android dependencies
   MainActivity.java        main and "door by door" views, state polling, commands, distance guard
-  SettingsActivity.java    settings form, connection test, file import
+  SettingsActivity.java    settings form, entity lists, connection test, file import
+  LoginActivity.java       the Home Assistant login page in a WebView
+  EntityList.java          the entities that fit a field
   AppSettings.java         stored settings and last known position
   Texts.java               app language and the texts that depend on a result
   Ui.java                  colours and widgets, built in code
   DoorView.java            drawing of a door in a given state
   Wifi.java                name of the current network
 res/                       strings (one folder per language), style, icon
-test/home/garage/Tests.java
+test/io/github/inigoml/mg4garage/Tests.java
 tools/IconGenerator.java   draws the icon at build time
 home-assistant/            the server side, as packages
 ```
 
-`Rules` and `HaClient` have no Android imports on purpose: they hold what can go wrong and are tested on the PC with a small HTTPS test server, with no device or emulator.
+`Rules`, `HaClient` and `HaAuth` have no Android imports on purpose: they hold what can go wrong and are tested on the PC with a small HTTPS test server, with no device or emulator.
 
 The user interface is built in code, without layout XML.
 
@@ -53,22 +56,34 @@ Closing has no guard.
 
 ## Commands and state
 
-- Both doors: the script is called with `{}`. One door: `{"puertas": ["exterior" | "interior"]}`.
+- Open and Close each run a script or a `cover`. With two doors, one door uses its own script or cover if set, and otherwise the main script with `{"puertas": ["<door id>"]}`. A cover as the main action cannot move a single door, so Settings then asks for each door's own.
 - A command is **never retried**. The request is streamed with a fixed length so that the HTTP stack does not resend it either. If the connection fails after sending, the app says the command may have arrived.
 - While a command is in flight, all command buttons are disabled.
 - The state of both doors is polled every 2 s while the app is visible, on a thread apart from the commands, so a slow poll never delays one. The next poll is scheduled when the previous one ends.
 - A state that cannot be read is shown as "No data"; an old one is not left on screen.
+- After two refusals of the login or token in a row, polling stops until the screen is shown again: Home Assistant counts each one as a failed login and can ban the address.
 - Buttons are not disabled by state: the state is calculated and may be wrong.
+
+## Login
+
+The app is an OAuth 2 client of the user's Home Assistant ([auth API](https://contributors.home-assistant.io/core/internals/auth-api/)):
+
+1. `LoginActivity` loads `/auth/authorize` with a random `state` and a PKCE challenge.
+2. The user signs in on Home Assistant's own page, which redirects to `https://github.com/inigoml/mg4-garage/auth-callback`. The WebView stops there, without loading it: the redirect has the same host as the client id, so Home Assistant accepts it.
+3. The code is exchanged for a refresh token, which is what the app stores. Access tokens live in memory and are renewed before they expire, so that no request is made with an expired one (which Home Assistant counts as a failed login).
+
+If renewing fails, the request is not sent. Cookies and web storage are cleared when the login screen closes. The WebView only navigates within the Home Assistant address and stops on certificate errors.
 
 ## Security
 
 - HTTPS only, with the system's certificate checks. The address cannot carry a path or credentials.
-- Redirects are not followed, so the token never goes to another host.
-- The token is in the app's private preferences, with backup disabled. It is never shown again, never logged and never part of an error message.
+- Redirects are not followed by the API client, so the token never goes to another host. A login is discarded if the address changes.
+- The login or token is in the app's private preferences, with backup disabled. It is never shown again, never logged and never part of an error message.
+- The password is typed in Home Assistant's page; the app has no access to it and adds no bridge to that page.
 - Nothing sensitive is in the APK or in this repository: no address, no token, no signing key.
 - Permissions: internet; Wi-Fi state (home network); location (distance limit and Wi-Fi name); external storage read (import the settings file).
 
-The limit is a safeguard against mistakes, not access control: whoever holds the token can call Home Assistant directly. A server-side check belongs in the Home Assistant scripts.
+The limit is a safeguard against mistakes, not access control: whoever holds the login or token can call Home Assistant directly. A server-side check belongs in the Home Assistant scripts.
 
 ## Languages
 
@@ -81,21 +96,21 @@ The limit is a safeguard against mistakes, not access control: whoever holds the
 | Poll every 2 s | WebSocket subscription | Far less code without libraries; 2 s of delay is fine for a door |
 | Native screen | Showing a Home Assistant dashboard | Big targets, the look of the car, and the distance limit |
 | Guard in the app | Guard only in Home Assistant | The app knows the car's GPS and Wi-Fi |
-| Scripts as the interface | Calling the relays | The app knows nothing about the hardware |
+| Scripts or covers as the interface | Calling the relays | The app knows nothing about the hardware |
+| Login in a WebView | The system browser | The car may have no browser, and no app link is needed to come back |
 
-## Compatibility with version 1.1
+## Names
 
-Version 1.1 was written in Spanish. Updating keeps everything:
+The application id and the Java package are `io.github.inigoml.mg4garage`.
 
-- The application id stays `casa.garaje` and the launcher entry stays `casa.garaje.PantallaPrincipal`, so the update replaces the old app and launcher shortcuts keep working. The code lives in `home.garage`.
-- Settings saved by 1.1 are moved to the new names on first start (`Rules.migrate`).
-- A `garaje.json` with the old keys can still be imported.
+The default entity names, the `puertas` field and the values of the example package are Spanish, as in the first installation. The app also understands the states of covers and contact sensors.
 
-The names of the Home Assistant entities, the `puertas` field and the state values are also Spanish: they are the contract with the server.
+The private version 1.1 used another application id, so this app installs next to it rather than over it. A `garaje.json` with its Spanish keys can still be imported.
 
 ## Known limitations
 
-- Exactly two doors.
-- No door sensors: the state can drift from reality.
-- Home Assistant contract names are fixed in Spanish, except the entity IDs.
+- One or two doors.
+- With the example package there are no door sensors: the state can drift from reality.
+- The `puertas` field name is fixed.
+- The login page depends on the car's WebView; a long-lived token works without it.
 - On Android 7 long labels do not shrink to fit (automatic text sizing needs Android 8).

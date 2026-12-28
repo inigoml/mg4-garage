@@ -1,4 +1,4 @@
-package home.garage;
+package io.github.inigoml.mg4garage;
 
 import android.content.Context;
 import android.graphics.Canvas;

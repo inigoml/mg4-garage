@@ -1,4 +1,4 @@
-package home.garage;
+package io.github.inigoml.mg4garage;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -43,6 +43,10 @@ final class Texts {
             case TOKEN: return c.getString(R.string.invalid_token);
             case SCRIPT: return c.getString(R.string.invalid_script, e.value);
             case ENTITY: return c.getString(R.string.invalid_entity, e.value);
+            case DOOR_ID: return c.getString(R.string.invalid_door_id, e.value);
+            case SAME_ID: return c.getString(R.string.same_door_id);
+            case LOGIN: return c.getString(R.string.need_login);
+            case DOOR_ACTION: return c.getString(R.string.door_action_needed, e.value);
             case DISTANCE: return c.getString(R.string.invalid_distance);
             default: return c.getString(R.string.invalid_json);
         }

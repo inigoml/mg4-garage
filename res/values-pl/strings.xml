@@ -36,15 +36,15 @@
     <string name="sending">%1$s: wysyłanie polecenia…</string>
     <string name="sent">%1$s: polecenie wysłane ✓</string>
     <string name="ok">W porządku</string>
-    <string name="error_token">Home Assistant nie przyjmuje tokenu. Sprawdź go w Ustawieniach.</string>
-    <string name="error_not_found">Home Assistant nie znajduje tego skryptu. Sprawdź go w Ustawieniach.</string>
+    <string name="error_token">Home Assistant nie przyjmuje logowania ani tokenu. Sprawdź w Ustawieniach.</string>
+    <string name="error_not_found">Home Assistant nie znajduje tego skryptu lub cover. Sprawdź w Ustawieniach.</string>
     <string name="error_no_connection">Brak połączenia z Home Assistant. Polecenie nie zostało wysłane.</string>
     <string name="error_certificate">Bezpieczne połączenie nie powiodło się. Sprawdź datę w samochodzie i adres.</string>
     <string name="error_no_response">Home Assistant nie odpowiedział na czas. Polecenie mogło dotrzeć: sprawdź bramę.</string>
     <string name="error_other">Home Assistant zwrócił błąd (%1$s).</string>
     <string name="invalid_url">Adres musi mieć postać https://moj-dom.przyklad.com</string>
     <string name="invalid_token">To nie wygląda na długoterminowy token Home Assistant</string>
-    <string name="invalid_script">Nieprawidłowa nazwa skryptu: %1$s</string>
+    <string name="invalid_script">Nieprawidłowy skrypt lub cover: %1$s</string>
     <string name="invalid_entity">Nieprawidłowa encja stanu: %1$s</string>
     <string name="invalid_distance">Odległość musi być liczbą metrów (0 = bez limitu)</string>
     <string name="invalid_json">Plik garage.json ma nieprawidłowy format</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Język</string>
     <string name="car_language">Język samochodu</string>
     <string name="url_label">Adres Home Assistant (https://…)</string>
-    <string name="token_label">Token długoterminowy</string>
+    <string name="token_label">Token długoterminowy (tylko bez logowania)</string>
     <string name="token_unset">Nie ustawiono</string>
     <string name="token_saved">Zapisany (wpisz inny, aby go zmienić)</string>
-    <string name="script_open_label">Skrypt otwierający</string>
-    <string name="script_close_label">Skrypt zamykający</string>
-    <string name="outer_state_label">Stan bramy zewnętrznej</string>
-    <string name="inner_state_label">Stan bramy wewnętrznej</string>
+    <string name="script_open_label">Otwieranie: skrypt lub cover</string>
+    <string name="script_close_label">Zamykanie: skrypt lub cover</string>
+    <string name="doors_label">Liczba bram</string>
+    <string name="door">Brama</string>
+    <string name="door_name_label">Brama %1$s: nazwa (opcjonalnie)</string>
+    <string name="door_id_label">Brama %1$s: identyfikator dla skryptu</string>
+    <string name="door_state_label">Brama %1$s: encja stanu</string>
+    <string name="invalid_door_id">Nieprawidłowy identyfikator bramy: %1$s</string>
+    <string name="same_door_id">Obie bramy muszą mieć różne identyfikatory</string>
     <string name="wifi_label">Domowe Wi-Fi: po połączeniu otwiera bez pytania</string>
     <string name="add_wifi">Dodaj bieżące Wi-Fi</string>
     <string name="distance_label">Maksymalna odległość od domu przy otwieraniu, w metrach (0 = bez limitu)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Nie można odczytać wybranego pliku</string>
     <string name="file_not_found">Nie znaleziono %1$s. Skopiuj go do folderu Download w samochodzie.</string>
     <string name="imported">Zaimportowano i zapisano. Usuń %1$s: zawiera token.</string>
+    <string name="log_in">Zaloguj się do Home Assistant</string>
+    <string name="log_out">Wyloguj</string>
+    <string name="logged_in">Zalogowano</string>
+    <string name="token_logged_in">Niepotrzebny: jesteś zalogowany</string>
+    <string name="login_failed">Logowanie się nie udało. Sprawdź adres albo użyj tokenu długoterminowego.</string>
+    <string name="need_login">Najpierw się zaloguj albo wklej token</string>
+    <string name="choose">Wybierz…</string>
+    <string name="loading">Wczytywanie…</string>
+    <string name="no_entities">Home Assistant nie ma nic do wyboru dla tego pola</string>
+    <string name="door_open_label">Brama %1$s: własny skrypt lub cover do otwierania (opcjonalnie)</string>
+    <string name="door_close_label">Brama %1$s: własny skrypt lub cover do zamykania (opcjonalnie)</string>
+    <string name="door_action_needed">Brama %1$s wymaga własnego skryptu lub cover do otwierania i zamykania</string>
 </resources>

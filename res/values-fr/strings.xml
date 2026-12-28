@@ -36,15 +36,15 @@
     <string name="sending">%1$s : envoi de la commande…</string>
     <string name="sent">%1$s : commande envoyée ✓</string>
     <string name="ok">Correct</string>
-    <string name="error_token">Home Assistant n\'accepte pas le jeton. Vérifiez-le dans les réglages.</string>
-    <string name="error_not_found">Home Assistant ne trouve pas ce script. Vérifiez-le dans les réglages.</string>
+    <string name="error_token">Home Assistant n\'accepte pas la connexion ou le jeton. Vérifiez dans les réglages.</string>
+    <string name="error_not_found">Home Assistant ne trouve pas ce script ou cover. Vérifiez-le dans les réglages.</string>
     <string name="error_no_connection">Pas de connexion avec Home Assistant. La commande n\'a pas été envoyée.</string>
     <string name="error_certificate">La connexion sécurisée a échoué. Vérifiez la date de la voiture et l\'adresse.</string>
     <string name="error_no_response">Home Assistant n\'a pas répondu à temps. La commande a pu arriver : regardez la porte.</string>
     <string name="error_other">Home Assistant a renvoyé une erreur (%1$s).</string>
     <string name="invalid_url">L\'adresse doit être du type https://ma-maison.exemple.com</string>
     <string name="invalid_token">Ce jeton ne ressemble pas à un jeton longue durée de Home Assistant</string>
-    <string name="invalid_script">Nom de script non valide : %1$s</string>
+    <string name="invalid_script">Script ou cover non valide : %1$s</string>
     <string name="invalid_entity">Entité d\'état non valide : %1$s</string>
     <string name="invalid_distance">La distance doit être un nombre de mètres (0 = sans limite)</string>
     <string name="invalid_json">Le format de garage.json n\'est pas valide</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Langue</string>
     <string name="car_language">Celle de la voiture</string>
     <string name="url_label">Adresse de Home Assistant (https://…)</string>
-    <string name="token_label">Jeton longue durée</string>
+    <string name="token_label">Jeton longue durée (seulement sans connexion)</string>
     <string name="token_unset">Non configuré</string>
     <string name="token_saved">Enregistré (saisissez-en un autre pour le changer)</string>
-    <string name="script_open_label">Script d\'ouverture</string>
-    <string name="script_close_label">Script de fermeture</string>
-    <string name="outer_state_label">État de la porte extérieure</string>
-    <string name="inner_state_label">État de la porte intérieure</string>
+    <string name="script_open_label">Ouvrir : script ou cover</string>
+    <string name="script_close_label">Fermer : script ou cover</string>
+    <string name="doors_label">Nombre de portes</string>
+    <string name="door">Porte</string>
+    <string name="door_name_label">Porte %1$s : nom (facultatif)</string>
+    <string name="door_id_label">Porte %1$s : identifiant envoyé au script</string>
+    <string name="door_state_label">Porte %1$s : entité d\'état</string>
+    <string name="invalid_door_id">Identifiant de porte non valide : %1$s</string>
+    <string name="same_door_id">Les deux portes doivent avoir des identifiants différents</string>
     <string name="wifi_label">Wi-Fi du domicile : une fois connecté, ouvre sans demander</string>
     <string name="add_wifi">Ajouter le Wi-Fi actuel</string>
     <string name="distance_label">Distance maximale au domicile pour ouvrir, en mètres (0 = sans limite)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Impossible de lire le fichier choisi</string>
     <string name="file_not_found">%1$s introuvable. Copiez-le dans le dossier Download de la voiture.</string>
     <string name="imported">Importé et enregistré. Supprimez %1$s : il contient le jeton.</string>
+    <string name="log_in">Se connecter à Home Assistant</string>
+    <string name="log_out">Se déconnecter</string>
+    <string name="logged_in">Connexion établie</string>
+    <string name="token_logged_in">Inutile : vous êtes connecté</string>
+    <string name="login_failed">La connexion a échoué. Vérifiez l\'adresse ou utilisez un jeton longue durée.</string>
+    <string name="need_login">Connectez-vous d\'abord ou collez un jeton</string>
+    <string name="choose">Choisir…</string>
+    <string name="loading">Chargement…</string>
+    <string name="no_entities">Home Assistant n\'a rien à proposer pour ce champ</string>
+    <string name="door_open_label">Porte %1$s : script ou cover propre pour ouvrir (facultatif)</string>
+    <string name="door_close_label">Porte %1$s : script ou cover propre pour fermer (facultatif)</string>
+    <string name="door_action_needed">La porte %1$s a besoin de son propre script ou cover pour ouvrir et fermer</string>
 </resources>

@@ -36,15 +36,15 @@
     <string name="sending">%1$s: sender kommandoen…</string>
     <string name="sent">%1$s: kommandoen er sendt ✓</string>
     <string name="ok">I orden</string>
-    <string name="error_token">Home Assistant godtar ikke tokenet. Sjekk det i Innstillinger.</string>
-    <string name="error_not_found">Home Assistant finner ikke det skriptet. Sjekk det i Innstillinger.</string>
+    <string name="error_token">Home Assistant godtar ikke innloggingen eller tokenet. Sjekk i Innstillinger.</string>
+    <string name="error_not_found">Home Assistant finner ikke det skriptet eller coveret. Sjekk i Innstillinger.</string>
     <string name="error_no_connection">Ingen forbindelse med Home Assistant. Kommandoen ble ikke sendt.</string>
     <string name="error_certificate">Den sikre tilkoblingen mislyktes. Sjekk datoen i bilen og adressen.</string>
     <string name="error_no_response">Home Assistant svarte ikke i tide. Kommandoen kan ha kommet fram: se på porten.</string>
     <string name="error_other">Home Assistant returnerte en feil (%1$s).</string>
     <string name="invalid_url">Adressen må være av typen https://mitt-hjem.eksempel.com</string>
     <string name="invalid_token">Dette ligner ikke et langtidstoken fra Home Assistant</string>
-    <string name="invalid_script">Ugyldig skriptnavn: %1$s</string>
+    <string name="invalid_script">Ugyldig skript eller cover: %1$s</string>
     <string name="invalid_entity">Ugyldig tilstandsentitet: %1$s</string>
     <string name="invalid_distance">Avstanden må være et antall meter (0 = ingen grense)</string>
     <string name="invalid_json">garage.json har ikke et gyldig format</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Språk</string>
     <string name="car_language">Bilens språk</string>
     <string name="url_label">Adresse til Home Assistant (https://…)</string>
-    <string name="token_label">Langtidstoken</string>
+    <string name="token_label">Langtidstoken (bare hvis du ikke logger inn)</string>
     <string name="token_unset">Ikke satt opp</string>
     <string name="token_saved">Lagret (skriv et annet for å bytte)</string>
-    <string name="script_open_label">Skript for å åpne</string>
-    <string name="script_close_label">Skript for å lukke</string>
-    <string name="outer_state_label">Tilstand for ytre port</string>
-    <string name="inner_state_label">Tilstand for indre port</string>
+    <string name="script_open_label">Åpne: skript eller cover</string>
+    <string name="script_close_label">Lukke: skript eller cover</string>
+    <string name="doors_label">Antall porter</string>
+    <string name="door">Port</string>
+    <string name="door_name_label">Port %1$s: navn (valgfritt)</string>
+    <string name="door_id_label">Port %1$s: id som sendes til skriptet</string>
+    <string name="door_state_label">Port %1$s: tilstandsentitet</string>
+    <string name="invalid_door_id">Ugyldig port-id: %1$s</string>
+    <string name="same_door_id">De to portene må ha ulike id-er</string>
     <string name="wifi_label">Wifi hjemme: når bilen er tilkoblet, åpnes det uten å spørre</string>
     <string name="add_wifi">Legg til nåværende wifi</string>
     <string name="distance_label">Største avstand hjemmefra for å åpne, i meter (0 = ingen grense)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Kan ikke lese den valgte filen</string>
     <string name="file_not_found">Finner ikke %1$s. Kopier den til Download-mappen i bilen.</string>
     <string name="imported">Importert og lagret. Slett %1$s: den inneholder tokenet.</string>
+    <string name="log_in">Logg inn på Home Assistant</string>
+    <string name="log_out">Logg ut</string>
+    <string name="logged_in">Innlogget</string>
+    <string name="token_logged_in">Trengs ikke: du er innlogget</string>
+    <string name="login_failed">Innloggingen virket ikke. Sjekk adressen, eller bruk et langtidstoken.</string>
+    <string name="need_login">Logg inn eller lim inn et token først</string>
+    <string name="choose">Velg…</string>
+    <string name="loading">Laster…</string>
+    <string name="no_entities">Home Assistant har ingenting å velge for dette feltet</string>
+    <string name="door_open_label">Port %1$s: eget skript eller cover for å åpne (valgfritt)</string>
+    <string name="door_close_label">Port %1$s: eget skript eller cover for å lukke (valgfritt)</string>
+    <string name="door_action_needed">Port %1$s trenger eget skript eller cover for å åpne og lukke</string>
 </resources>

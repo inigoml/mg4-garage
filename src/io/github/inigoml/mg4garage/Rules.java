@@ -1,8 +1,6 @@
-package home.garage;
+package io.github.inigoml.mg4garage;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 /** Rules with no Android dependencies: settings, door state, language and distance limit. */
@@ -12,8 +10,10 @@ final class Rules {
     static final long MAX_AGE_MS = 15_000;
     static final float MAX_ACCURACY_M = 200f;
 
-    static final String OUTER = "exterior";
-    static final String INNER = "interior";
+    /** What the scripts receive to move one door, unless other ids are set. */
+    static final String DEFAULT_ID_1 = "exterior";
+    static final String DEFAULT_ID_2 = "interior";
+    private static final int MAX_NAME_LENGTH = 30;
 
     /** Translated languages. The first one is used when the car's is not among them. */
     static final String[] LANGUAGES = {"en", "es", "fr", "it", "pl", "nl", "de", "pt", "el", "nb", "da", "sv", "fi"};
@@ -22,13 +22,20 @@ final class Rules {
     private static final Pattern TOKEN =
             Pattern.compile("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
     private static final Pattern SCRIPT = Pattern.compile("[a-z0-9_]+");
-    private static final Pattern ENTITY = Pattern.compile("input_select\\.[a-z0-9_]+");
+    /** What can be run to open or close: a script or a cover. */
+    private static final Pattern ACTION = Pattern.compile("(script|cover)\\.[a-z0-9_]+");
+    /** What can hold the state of a door. */
+    private static final Pattern ENTITY = Pattern.compile(
+            "(input_select|input_text|input_boolean|cover|binary_sensor|sensor)\\.[a-z0-9_]+");
+
+    /** Only characters that need no escaping in the request. */
+    private static final Pattern DOOR_ID = Pattern.compile("[A-Za-z0-9_.-]{1,64}");
 
     enum Decision { OPEN, ASK, TOO_FAR }
 
     enum DoorState { CLOSED, OPEN, OPENING, CLOSING, STOPPED, NO_DATA }
 
-    enum Field { URL, TOKEN, SCRIPT, ENTITY, DISTANCE, JSON }
+    enum Field { URL, TOKEN, SCRIPT, ENTITY, DOOR_ID, SAME_ID, DOOR_ACTION, LOGIN, DISTANCE, JSON }
 
     /** Invalid setting. The screen decides which words and language explain it. */
     static final class Invalid extends IllegalArgumentException {
@@ -42,11 +49,10 @@ final class Rules {
         }
     }
 
-    /** Names that version 1.1 used, keyed by the current ones. It wrote them on the device and in garaje.json. */
+    /** Keys of the garaje.json that version 1.1 imported, by their current names. */
     private static final String[][] LEGACY_NAMES = {
         {"url", "url"}, {"token", "token"}, {"script_open", "script_abrir"}, {"script_close", "script_cerrar"},
         {"home_wifi", "wifi_casa"}, {"max_distance_m", "distancia_max_m"},
-        {"pos_lat", "pos_lat"}, {"pos_lon", "pos_lon"}, {"pos_time", "pos_hora"},
     };
 
     private Rules() {}
@@ -54,16 +60,6 @@ final class Rules {
     static String legacyName(String key) {
         for (String[] n : LEGACY_NAMES) if (n[0].equals(key)) return n[1];
         return key;
-    }
-
-    /** Settings saved by version 1.1, under their current names. */
-    static Map<String, Object> migrate(Map<String, ?> old) {
-        Map<String, Object> moved = new HashMap<>();
-        for (String[] n : LEGACY_NAMES) {
-            Object value = old.get(n[1]);
-            if (value != null) moved.put(n[0], value);
-        }
-        return moved;
     }
 
     /** Returns the normalised address. */
@@ -80,12 +76,55 @@ final class Rules {
         return t;
     }
 
-    /** Accepts "script.garaje_abrir" or "garaje_abrir" and returns "garaje_abrir". */
-    static String script(String text) {
+    /** A script or a cover; "garaje_abrir" alone means "script.garaje_abrir". */
+    static String action(String text) {
         String s = text == null ? "" : text.trim();
-        if (s.startsWith("script.")) s = s.substring("script.".length());
-        if (!SCRIPT.matcher(s).matches()) throw new Invalid(Field.SCRIPT, s);
+        if (s.indexOf('.') < 0 && !s.isEmpty()) s = "script." + s;
+        if (!ACTION.matcher(s).matches()) throw new Invalid(Field.SCRIPT, s);
         return s;
+    }
+
+    /** The own action of one door; empty = the main one is used. */
+    static String optionalAction(String text) {
+        return text == null || text.trim().isEmpty() ? "" : action(text);
+    }
+
+    /**
+     * What to run to move one door.
+     *
+     * @return the action, and the door id to pass to it, or null if it is the door's own action
+     */
+    static String[] command(String all, String own, String doorId) {
+        return own.isEmpty() ? new String[] {all, doorId} : new String[] {own, null};
+    }
+
+    /** With two doors, a cover as the main action cannot move just one: each door needs its own. */
+    static void doorActions(int count, String allOpen, String allClose, String[] open, String[] close) {
+        if (count != 2) return;
+        for (int i = 0; i < 2; i++) {
+            if ((open[i].isEmpty() && allOpen.startsWith("cover."))
+                    || (close[i].isEmpty() && allClose.startsWith("cover."))) {
+                throw new Invalid(Field.DOOR_ACTION, String.valueOf(i + 1));
+            }
+        }
+    }
+
+    /**
+     * Whether an entity goes in the list to choose from.
+     *
+     * @param forAction true to open or close, false for the state of a door
+     */
+    static boolean offered(boolean forAction, String entityId, String deviceClass) {
+        String domain = entityId.substring(0, Math.max(0, entityId.indexOf('.')));
+        if (domain.equals("cover")) {
+            return deviceClass.isEmpty() || deviceClass.equals("garage") || deviceClass.equals("gate")
+                    || deviceClass.equals("door");
+        }
+        if (forAction) return domain.equals("script");
+        if (domain.equals("binary_sensor")) {
+            return deviceClass.equals("garage_door") || deviceClass.equals("door") || deviceClass.equals("opening");
+        }
+        return domain.equals("input_select");
     }
 
     /** The entity that holds the state of a door. */
@@ -93,6 +132,28 @@ final class Rules {
         String e = text == null ? "" : text.trim();
         if (!ENTITY.matcher(e).matches()) throw new Invalid(Field.ENTITY, e);
         return e;
+    }
+
+    /** One or two doors; two unless it says one. */
+    static int doorCount(String text) {
+        return text != null && text.trim().equals("1") ? 1 : 2;
+    }
+
+    static String doorId(String text) {
+        String id = text == null ? "" : text.trim();
+        if (!DOOR_ID.matcher(id).matches()) throw new Invalid(Field.DOOR_ID, id);
+        return id;
+    }
+
+    /** Name given to a door; empty = the translated default. */
+    static String doorName(String text) {
+        String name = text == null ? "" : text.trim();
+        return name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH).trim() : name;
+    }
+
+    /** Two doors with one id would move together. */
+    static void distinctDoors(int count, String first, String second) {
+        if (count == 2 && first.equals(second)) throw new Invalid(Field.SAME_ID, second);
     }
 
     /** Metres; 0 turns the limit off. */
@@ -111,13 +172,26 @@ final class Rules {
         return text != null && text.trim().equalsIgnoreCase("right") ? "right" : "left";
     }
 
+    /**
+     * Whether to go on asking for the state after the login or token was refused. Each refusal counts
+     * as a failed login in Home Assistant, which can end up banning the address.
+     */
+    static boolean keepPolling(int refusalsInARow) { return refusalsInARow < 2; }
+
     static DoorState doorState(String status) {
         if (status == null) return DoorState.NO_DATA;
         switch (status) {
-            case "cerrada": return DoorState.CLOSED;
-            case "abierta": return DoorState.OPEN;
-            case "abriendo": return DoorState.OPENING;
-            case "cerrando": return DoorState.CLOSING;
+            // Spanish values from the example package, then the ones of covers and contact sensors.
+            case "cerrada":
+            case "closed":
+            case "off": return DoorState.CLOSED;
+            case "abierta":
+            case "open":
+            case "on": return DoorState.OPEN;
+            case "abriendo":
+            case "opening": return DoorState.OPENING;
+            case "cerrando":
+            case "closing": return DoorState.CLOSING;
             case "parada_abriendo":
             case "parada_cerrando": return DoorState.STOPPED;
             default: return DoorState.NO_DATA;

@@ -1,4 +1,4 @@
-package home.garage;
+package io.github.inigoml.mg4garage;
 
 import android.app.Activity;
 import android.content.Context;

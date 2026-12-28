@@ -36,15 +36,15 @@
     <string name="sending">%1$s: Befehl wird gesendet…</string>
     <string name="sent">%1$s: Befehl gesendet ✓</string>
     <string name="ok">In Ordnung</string>
-    <string name="error_token">Home Assistant akzeptiert das Token nicht. In den Einstellungen prüfen.</string>
-    <string name="error_not_found">Home Assistant findet dieses Skript nicht. In den Einstellungen prüfen.</string>
+    <string name="error_token">Home Assistant akzeptiert die Anmeldung oder das Token nicht. In den Einstellungen prüfen.</string>
+    <string name="error_not_found">Home Assistant findet dieses Skript oder Cover nicht. In den Einstellungen prüfen.</string>
     <string name="error_no_connection">Keine Verbindung zu Home Assistant. Der Befehl wurde nicht gesendet.</string>
     <string name="error_certificate">Die sichere Verbindung ist fehlgeschlagen. Datum im Auto und Adresse prüfen.</string>
     <string name="error_no_response">Home Assistant hat nicht rechtzeitig geantwortet. Der Befehl kann angekommen sein: Tor ansehen.</string>
     <string name="error_other">Home Assistant hat einen Fehler gemeldet (%1$s).</string>
     <string name="invalid_url">Die Adresse muss so aussehen: https://mein-haus.beispiel.com</string>
     <string name="invalid_token">Das sieht nicht wie ein langlebiges Token von Home Assistant aus</string>
-    <string name="invalid_script">Ungültiger Skriptname: %1$s</string>
+    <string name="invalid_script">Ungültiges Skript oder Cover: %1$s</string>
     <string name="invalid_entity">Ungültige Zustandsentität: %1$s</string>
     <string name="invalid_distance">Die Entfernung muss eine Zahl in Metern sein (0 = ohne Limit)</string>
     <string name="invalid_json">garage.json hat kein gültiges Format</string>
@@ -58,13 +58,18 @@
     <string name="language_label">Sprache</string>
     <string name="car_language">Sprache des Autos</string>
     <string name="url_label">Adresse von Home Assistant (https://…)</string>
-    <string name="token_label">Langlebiges Token</string>
+    <string name="token_label">Langlebiges Token (nur ohne Anmeldung)</string>
     <string name="token_unset">Nicht eingerichtet</string>
     <string name="token_saved">Gespeichert (zum Ändern ein anderes eingeben)</string>
-    <string name="script_open_label">Skript zum Öffnen</string>
-    <string name="script_close_label">Skript zum Schließen</string>
-    <string name="outer_state_label">Zustand des äußeren Tors</string>
-    <string name="inner_state_label">Zustand des inneren Tors</string>
+    <string name="script_open_label">Öffnen: Skript oder Cover</string>
+    <string name="script_close_label">Schließen: Skript oder Cover</string>
+    <string name="doors_label">Anzahl der Tore</string>
+    <string name="door">Tor</string>
+    <string name="door_name_label">Tor %1$s: Name (optional)</string>
+    <string name="door_id_label">Tor %1$s: ID für das Skript</string>
+    <string name="door_state_label">Tor %1$s: Status-Entität</string>
+    <string name="invalid_door_id">Ungültige Tor-ID: %1$s</string>
+    <string name="same_door_id">Die beiden Tore brauchen unterschiedliche IDs</string>
     <string name="wifi_label">Heim-WLAN: damit verbunden wird ohne Nachfrage geöffnet</string>
     <string name="add_wifi">Aktuelles WLAN hinzufügen</string>
     <string name="distance_label">Höchste Entfernung nach Hause zum Öffnen, in Metern (0 = ohne Limit)</string>
@@ -79,4 +84,16 @@
     <string name="cannot_read_chosen">Die gewählte Datei kann nicht gelesen werden</string>
     <string name="file_not_found">%1$s nicht gefunden. In den Ordner Download des Autos kopieren.</string>
     <string name="imported">Importiert und gespeichert. %1$s löschen: Sie enthält das Token.</string>
+    <string name="log_in">Bei Home Assistant anmelden</string>
+    <string name="log_out">Abmelden</string>
+    <string name="logged_in">Angemeldet</string>
+    <string name="token_logged_in">Nicht nötig: Sie sind angemeldet</string>
+    <string name="login_failed">Die Anmeldung hat nicht geklappt. Adresse prüfen oder ein langlebiges Token verwenden.</string>
+    <string name="need_login">Zuerst anmelden oder ein Token einfügen</string>
+    <string name="choose">Auswählen…</string>
+    <string name="loading">Wird geladen…</string>
+    <string name="no_entities">Home Assistant hat für dieses Feld nichts zur Auswahl</string>
+    <string name="door_open_label">Tor %1$s: eigenes Skript oder Cover zum Öffnen (optional)</string>
+    <string name="door_close_label">Tor %1$s: eigenes Skript oder Cover zum Schließen (optional)</string>
+    <string name="door_action_needed">Tor %1$s braucht ein eigenes Skript oder Cover zum Öffnen und Schließen</string>
 </resources>

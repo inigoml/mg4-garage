@@ -6,7 +6,9 @@
 #   switch.inner_door_relay   the relay of the inner door
 # Both relays must switch themselves off about 1 second after being switched on.
 #
-# The entity IDs, the field "puertas" and the state values are what the app expects. They are in
+# With a single door, see "Build it with relays" in docs/home-assistant.md.
+#
+# The entity IDs, the field "puertas" and the state values are the app's defaults. They are in
 # Spanish (cerrada = closed, abierta = open, abriendo = opening, cerrando = closing,
 # parada_abriendo / parada_cerrando = stopped while opening / closing; exterior = outer).
 
