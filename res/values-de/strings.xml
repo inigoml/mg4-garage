@@ -106,4 +106,21 @@
     <string name="full_screen">Vollbild</string>
     <string name="window_preview">Fenster (Vorschau)</string>
     <string name="close_window">Fenster schließen</string>
+    <string name="tab_connection">Verbindung</string>
+    <string name="tab_doors">Tore</string>
+    <string name="tab_safety">Sicherheit</string>
+    <string name="tab_look">Darstellung</string>
+    <string name="tab_about">Über</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="check_updates">Nach Updates suchen</string>
+    <string name="checking_updates">Suche nach Updates…</string>
+    <string name="up_to_date">Du hast die neueste Version</string>
+    <string name="update_available">Version %1$s ist verfügbar</string>
+    <string name="update_install">Herunterladen und installieren</string>
+    <string name="downloading">Wird heruntergeladen…</string>
+    <string name="update_check_failed">Prüfung fehlgeschlagen. Hat das Auto Internet?</string>
+    <string name="update_failed">Das Update konnte nicht heruntergeladen werden</string>
+    <string name="install_failed">Installation fehlgeschlagen (%1$s). Du kannst sie unter der hier angezeigten Adresse herunterladen.</string>
+    <string name="install_cancelled">Installation abgebrochen</string>
+    <string name="about_license">Open Source (MIT). Nicht mit MG Motor oder SAIC verbunden.</string>
 </resources>

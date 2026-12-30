@@ -15,7 +15,7 @@ function Invoke-Step([string]$Name, [scriptblock]$Command) {
 }
 
 $src = "$root\src\io\github\inigoml\mg4garage"
-Invoke-Step 'compile tests' { javac -encoding UTF-8 --release 11 -d "$tmp\tests" "$src\Rules.java" "$src\HaClient.java" "$src\HaAuth.java" "$root\test\io\github\inigoml\mg4garage\Tests.java" }
+Invoke-Step 'compile tests' { javac -encoding UTF-8 --release 11 -d "$tmp\tests" "$src\Rules.java" "$src\HaClient.java" "$src\HaAuth.java" "$src\Update.java" "$root\test\io\github\inigoml\mg4garage\Tests.java" }
 Invoke-Step 'tests' { java '-Dstdout.encoding=UTF-8' -cp "$tmp\tests" io.github.inigoml.mg4garage.Tests "$root\res" }
 
 Invoke-Step 'icon' { java "$root\tools\IconGenerator.java" "$root\res" }

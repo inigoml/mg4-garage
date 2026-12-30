@@ -72,6 +72,66 @@ public final class Tests {
         return m;
     }
 
+    static void updates() throws Exception {
+        check("version from the release page", "2.2", Update.version("https://github.com/o/r/releases/tag/v2.2"));
+        check("no release yet", null, Update.version("https://github.com/o/r/releases"));
+        check("tag that is not a plain version", null, Update.version("https://github.com/o/r/releases/tag/v2.2-rc1"));
+        check("no redirect at all", null, Update.version(null));
+        check("next version", true, Update.newer("2.2", "2.1"));
+        check("same version", false, Update.newer("2.1", "2.1"));
+        check("older version", false, Update.newer("2.0", "2.1"));
+        check("two digits are not decimals", true, Update.newer("2.10", "2.9"));
+        check("patch version", true, Update.newer("2.1.1", "2.1"));
+        check("shorter but newer", true, Update.newer("2.1", "2.0.9"));
+        check("next major", true, Update.newer("3", "2.9"));
+        check("apk of a release", "https://github.com/o/r/releases/download/v2.2/mg4-garage-2.2.apk",
+                Update.apkUrl("https://github.com/o/r", "2.2"));
+
+        HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        String base = "http://127.0.0.1:" + s.getAddress().getPort();
+        byte[] apk = "PK not really an apk".getBytes();
+        s.createContext("/", x -> {
+            String path = x.getRequestURI().getPath();
+            String location = path.equals("/repo/releases/latest") ? base + "/repo/releases/tag/v9.1"
+                    : path.equals("/empty/releases/latest") ? base + "/empty/releases"
+                    : path.equals("/repo/releases/download/v9.1/mg4-garage-9.1.apk") ? base + "/blob" : null;
+            if (location != null) {
+                x.getResponseHeaders().add("Location", location);
+                x.sendResponseHeaders(302, -1);
+            } else if (path.equals("/blob")) {
+                x.sendResponseHeaders(200, apk.length);
+                x.getResponseBody().write(apk);
+            } else if (path.equals("/cut")) {
+                x.sendResponseHeaders(200, apk.length + 100);
+                x.getResponseBody().write(apk);
+            } else {
+                x.sendResponseHeaders(404, -1);
+            }
+            x.close();
+        });
+        s.start();
+        check("latest release", "9.1", Update.latest(base + "/repo", 1000, 500));
+        check("repository with no release", "error", attempt(() -> Update.latest(base + "/empty", 1000, 500)));
+        check("repository that is not there", "error", attempt(() -> Update.latest(base + "/gone", 1000, 500)));
+        check("download follows the redirect", new String(apk),
+                attempt(() -> new String(Update.download(Update.apkUrl(base + "/repo", "9.1"), 1000, 1000, 500))));
+        check("download that is not there", "error", attempt(() -> new String(Update.download(base + "/no", 1000, 1000, 500))));
+        check("download cut short", "error", attempt(() -> new String(Update.download(base + "/cut", 1000, 1000, 500))));
+        check("download too big", "error", attempt(() -> new String(Update.download(base + "/blob", 5, 1000, 500))));
+        s.stop(0);
+        check("no network", "error", attempt(() -> Update.latest(base + "/repo", 1000, 500)));
+    }
+
+    static String attempt(java.util.concurrent.Callable<String> c) {
+        try {
+            return c.call();
+        } catch (java.io.IOException e) {
+            return "error";
+        } catch (Exception e) {
+            return e.toString();
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         check("url without trailing slash", "https://home.example.com", Rules.url(" https://home.example.com/ "));
         check("url with port", "https://home.example.com:8123", Rules.url("https://home.example.com:8123"));
@@ -250,6 +310,17 @@ public final class Tests {
         check("json name that did not change", "url", Rules.legacyName("url"));
 
         strings(a[0]);
+
+        for (Rules.Field f : new Rules.Field[] {Rules.Field.URL, Rules.Field.TOKEN, Rules.Field.LOGIN, Rules.Field.JSON}) {
+            check("tab of " + f, Rules.Tab.CONNECTION, Rules.tab(f));
+        }
+        for (Rules.Field f : new Rules.Field[] {Rules.Field.SCRIPT, Rules.Field.ENTITY, Rules.Field.DOOR_ID,
+                Rules.Field.SAME_ID, Rules.Field.DOOR_ACTION}) {
+            check("tab of " + f, Rules.Tab.DOORS, Rules.tab(f));
+        }
+        check("tab of the distance", Rules.Tab.SAFETY, Rules.tab(Rules.Field.DISTANCE));
+
+        updates();
 
         List<String> requests = new ArrayList<>();
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);

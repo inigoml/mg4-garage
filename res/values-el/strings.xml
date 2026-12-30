@@ -106,4 +106,21 @@
     <string name="full_screen">Πλήρης οθόνη</string>
     <string name="window_preview">Παράθυρο (προεπισκόπηση)</string>
     <string name="close_window">Κλείσιμο παραθύρου</string>
+    <string name="tab_connection">Σύνδεση</string>
+    <string name="tab_doors">Πόρτες</string>
+    <string name="tab_safety">Ασφάλεια</string>
+    <string name="tab_look">Εμφάνιση</string>
+    <string name="tab_about">Σχετικά</string>
+    <string name="version_label">Έκδοση %1$s</string>
+    <string name="check_updates">Έλεγχος για ενημερώσεις</string>
+    <string name="checking_updates">Γίνεται έλεγχος για ενημερώσεις…</string>
+    <string name="up_to_date">Έχετε την τελευταία έκδοση</string>
+    <string name="update_available">Διατίθεται η έκδοση %1$s</string>
+    <string name="update_install">Λήψη και εγκατάσταση</string>
+    <string name="downloading">Γίνεται λήψη…</string>
+    <string name="update_check_failed">Ο έλεγχος απέτυχε. Έχει το αυτοκίνητο internet;</string>
+    <string name="update_failed">Δεν ήταν δυνατή η λήψη της ενημέρωσης</string>
+    <string name="install_failed">Η εγκατάσταση απέτυχε (%1$s). Μπορείτε να την κατεβάσετε από τη διεύθυνση που φαίνεται εδώ.</string>
+    <string name="install_cancelled">Η εγκατάσταση ακυρώθηκε</string>
+    <string name="about_license">Ανοιχτός κώδικας (MIT). Χωρίς σχέση με την MG Motor ή τη SAIC.</string>
 </resources>

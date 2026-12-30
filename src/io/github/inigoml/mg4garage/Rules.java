@@ -37,6 +37,9 @@ final class Rules {
 
     enum Field { URL, TOKEN, SCRIPT, ENTITY, DOOR_ID, SAME_ID, DOOR_ACTION, LOGIN, DISTANCE, JSON }
 
+    /** Tabs of the settings screen, in the order they are shown. */
+    enum Tab { CONNECTION, DOORS, SAFETY, LOOK, ABOUT }
+
     /** Invalid setting. The screen decides which words and language explain it. */
     static final class Invalid extends IllegalArgumentException {
         final Field field;
@@ -56,6 +59,18 @@ final class Rules {
     };
 
     private Rules() {}
+
+    /** The tab that holds a field, to show it when it is wrong. */
+    static Tab tab(Field field) {
+        switch (field) {
+            case URL:
+            case TOKEN:
+            case LOGIN:
+            case JSON: return Tab.CONNECTION;
+            case DISTANCE: return Tab.SAFETY;
+            default: return Tab.DOORS;
+        }
+    }
 
     static String legacyName(String key) {
         for (String[] n : LEGACY_NAMES) if (n[0].equals(key)) return n[1];

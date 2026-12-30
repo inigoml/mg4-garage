@@ -106,4 +106,21 @@
     <string name="full_screen">Tam ekran</string>
     <string name="window_preview">Pencere (önizleme)</string>
     <string name="close_window">Pencereyi kapat</string>
+    <string name="tab_connection">Bağlantı</string>
+    <string name="tab_doors">Kapılar</string>
+    <string name="tab_safety">Güvenlik</string>
+    <string name="tab_look">Görünüm</string>
+    <string name="tab_about">Hakkında</string>
+    <string name="version_label">Sürüm %1$s</string>
+    <string name="check_updates">Güncellemeleri denetle</string>
+    <string name="checking_updates">Güncellemeler denetleniyor…</string>
+    <string name="up_to_date">En son sürüm sizde</string>
+    <string name="update_available">%1$s sürümü hazır</string>
+    <string name="update_install">İndir ve yükle</string>
+    <string name="downloading">İndiriliyor…</string>
+    <string name="update_check_failed">Denetlenemedi. Aracın internet bağlantısı var mı?</string>
+    <string name="update_failed">Güncelleme indirilemedi</string>
+    <string name="install_failed">Yüklenemedi (%1$s). Burada gösterilen adresten indirebilirsiniz.</string>
+    <string name="install_cancelled">Yükleme iptal edildi</string>
+    <string name="about_license">Açık kaynak (MIT). MG Motor veya SAIC ile bağlantılı değildir.</string>
 </resources>

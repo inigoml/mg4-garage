@@ -17,7 +17,9 @@ src/io/github/inigoml/mg4garage/
   HaClient.java            Home Assistant REST client; no Android dependencies
   HaAuth.java              login with a user (OAuth 2, PKCE) and access tokens; no Android dependencies
   MainActivity.java        main and "door by door" views, state polling, commands, distance guard
-  SettingsActivity.java    settings form, entity lists, connection test, file import
+  SettingsActivity.java    settings in tabs, entity lists, connection test, file import
+  AboutPage.java           the About tab: version, and installing a newer one
+  Update.java              finds and downloads the latest release; no Android dependencies
   LoginActivity.java       the Home Assistant login page in a WebView
   EntityList.java          the entities that fit a field
   AppSettings.java         stored settings and last known position
@@ -33,7 +35,7 @@ tools/IconGenerator.java   draws the icon at build time
 home-assistant/            the server side, as packages
 ```
 
-`Rules`, `HaClient` and `HaAuth` have no Android imports on purpose: they hold what can go wrong and are tested on the PC with a small HTTPS test server, with no device or emulator.
+`Rules`, `HaClient`, `HaAuth` and `Update` have no Android imports on purpose: they hold what can go wrong and are tested on the PC with a small HTTPS test server, with no device or emulator.
 
 The user interface is built in code, without layout XML.
 
@@ -82,6 +84,10 @@ The app is an OAuth 2 client of the user's Home Assistant ([auth API](https://co
 
 If renewing fails, the request is not sent. Cookies and web storage are cleared when the login screen closes. The WebView only navigates within the Home Assistant address and stops on certificate errors.
 
+## Updates
+
+Opening the About tab asks `github.com/inigoml/mg4-garage/releases/latest` where it redirects to; the version is read from that address, so there is no API, account or rate limit to care about. If it is newer than `versionName`, the APK named after it is downloaded and passed to Android's `PackageInstaller`, which restricts the session to this application id, asks the driver to confirm, and rejects an APK signed with a different key. Nothing is checked or downloaded in the background, and only stable releases count.
+
 ## Security
 
 - HTTPS only, with the system's certificate checks. The address cannot carry a path or credentials.
@@ -89,7 +95,8 @@ If renewing fails, the request is not sent. Cookies and web storage are cleared 
 - The login or token is in the app's private preferences, with backup disabled. It is never shown again, never logged and never part of an error message.
 - The password is typed in Home Assistant's page; the app has no access to it and adds no bridge to that page.
 - Nothing sensitive is in the APK or in this repository: no address, no token, no signing key.
-- Permissions: internet; Wi-Fi state (home network); location (distance limit and Wi-Fi name); external storage read (import the settings file).
+- Permissions: internet; Wi-Fi state (home network); location (distance limit and Wi-Fi name); external storage read (import the settings file); request to install packages (its own updates).
+- The only server contacted besides Home Assistant is GitHub, for updates, and it is sent no data about the car or its settings.
 
 The limit is a safeguard against mistakes, not access control: whoever holds the login or token can call Home Assistant directly. A server-side check belongs in the Home Assistant scripts.
 

@@ -106,4 +106,21 @@
     <string name="full_screen">Pełny ekran</string>
     <string name="window_preview">Okno (podgląd)</string>
     <string name="close_window">Zamknij okno</string>
+    <string name="tab_connection">Połączenie</string>
+    <string name="tab_doors">Bramy</string>
+    <string name="tab_safety">Bezpieczeństwo</string>
+    <string name="tab_look">Wygląd</string>
+    <string name="tab_about">O aplikacji</string>
+    <string name="version_label">Wersja %1$s</string>
+    <string name="check_updates">Sprawdź aktualizacje</string>
+    <string name="checking_updates">Sprawdzanie aktualizacji…</string>
+    <string name="up_to_date">Masz najnowszą wersję</string>
+    <string name="update_available">Dostępna jest wersja %1$s</string>
+    <string name="update_install">Pobierz i zainstaluj</string>
+    <string name="downloading">Pobieranie…</string>
+    <string name="update_check_failed">Nie udało się sprawdzić. Czy samochód ma internet?</string>
+    <string name="update_failed">Nie udało się pobrać aktualizacji</string>
+    <string name="install_failed">Nie udało się zainstalować (%1$s). Możesz ją pobrać z podanego tu adresu.</string>
+    <string name="install_cancelled">Instalacja anulowana</string>
+    <string name="about_license">Otwarty kod (MIT). Bez powiązania z MG Motor ani SAIC.</string>
 </resources>

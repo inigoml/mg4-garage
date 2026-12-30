@@ -106,4 +106,21 @@
     <string name="full_screen">Fuld skærm</string>
     <string name="window_preview">Vindue (forhåndsvisning)</string>
     <string name="close_window">Luk vinduet</string>
+    <string name="tab_connection">Forbindelse</string>
+    <string name="tab_doors">Porte</string>
+    <string name="tab_safety">Sikkerhed</string>
+    <string name="tab_look">Udseende</string>
+    <string name="tab_about">Om</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="check_updates">Søg efter opdateringer</string>
+    <string name="checking_updates">Søger efter opdateringer…</string>
+    <string name="up_to_date">Du har den nyeste version</string>
+    <string name="update_available">Version %1$s er tilgængelig</string>
+    <string name="update_install">Hent og installer</string>
+    <string name="downloading">Henter…</string>
+    <string name="update_check_failed">Kunne ikke kontrollere. Har bilen internet?</string>
+    <string name="update_failed">Kunne ikke hente opdateringen</string>
+    <string name="install_failed">Kunne ikke installere (%1$s). Du kan hente den fra den adresse, der vises her.</string>
+    <string name="install_cancelled">Installationen blev annulleret</string>
+    <string name="about_license">Open source (MIT). Uden tilknytning til MG Motor eller SAIC.</string>
 </resources>

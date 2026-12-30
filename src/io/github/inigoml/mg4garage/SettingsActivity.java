@@ -30,8 +30,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Connection (login or token), what opens and closes, doors, Wi-Fi, distance, button side, theme, window
- * mode and language; typed in, chosen from Home Assistant or imported from garage.json.
+ * Tabs for the connection (login or token), the doors, when to open (Wi-Fi, distance), the look (button
+ * side, theme, window mode, language) and About; typed in, chosen from Home Assistant or imported from
+ * garage.json.
  */
 public final class SettingsActivity extends Activity {
     private static final String FILE_NAME = "garage.json";
@@ -43,6 +44,15 @@ public final class SettingsActivity extends Activity {
     private static final int LOGIN = 4;
     private static final int MAX_FILE_SIZE = 16_384;
 
+    private static final String STATE_TAB = "tab";
+    private static final int TEXT = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+
+    private final Button[] tabs = new Button[Rules.Tab.values().length];
+    private final LinearLayout[] pages = new LinearLayout[Rules.Tab.values().length];
+    private Rules.Tab tab = Rules.Tab.CONNECTION;
+    private ScrollView scroll;
+    private AboutPage about;
+    private int gap;
     private EditText url, token, open, close, wifi, distance;
     private final EditText[] doorName = new EditText[2], doorId = new EditText[2], doorState = new EditText[2];
     private final EditText[] doorOpen = new EditText[2], doorClose = new EditText[2];
@@ -66,93 +76,228 @@ public final class SettingsActivity extends Activity {
         setTheme(Ui.applyTheme(this, false));
         dark = Ui.wantsDark(this);
         super.onCreate(b);
-        int m = Ui.dp(this, 20);
+        gap = Ui.dp(this, 12);
+        about = new AboutPage(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(m, m / 2, m, m / 2);
-
-        LinearLayout actions = new LinearLayout(this);
-        action(actions, R.string.back, Ui.colors.neutral, this::finish);
-        action(actions, R.string.import_json, Ui.colors.neutral, this::importJson);
-        action(actions, R.string.test_connection, Ui.colors.neutral, this::testConnection);
-        action(actions, R.string.save, Ui.colors.text, this::save);
-        root.addView(actions);
+        root.setPadding(gap, gap, gap, gap);
+        root.addView(header());
 
         status = Ui.text(this, "", 20, Ui.colors.muted);
-        status.setPadding(0, m / 2, 0, m / 2);
+        status.setPadding(gap / 2, gap / 2, gap / 2, gap / 2);
         root.addView(status);
 
-        LinearLayout fields = new LinearLayout(this);
-        fields.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        connectionPage(page(content, Rules.Tab.CONNECTION));
+        doorsPage(page(content, Rules.Tab.DOORS));
+        safetyPage(page(content, Rules.Tab.SAFETY));
+        lookPage(page(content, Rules.Tab.LOOK));
+        LinearLayout row = row(page(content, Rules.Tab.ABOUT));
+        about.build(card(row, 1), card(row, 1));
 
-        fields.addView(Ui.text(this, getString(R.string.side_label), 16, Ui.colors.muted));
+        scroll = new ScrollView(this);
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
+        show(AppSettings.load(this));
+        // Kept when the screen is drawn again after changing the theme or the language.
+        String kept = b == null ? null : b.getString(STATE_TAB);
+        showTab(kept == null ? Rules.Tab.CONNECTION : Rules.Tab.valueOf(kept));
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(STATE_TAB, tab.name());
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (AboutPage.INSTALL_STATUS.equals(i.getAction())) {
+            showTab(Rules.Tab.ABOUT);
+            about.installStatus(i);
+        }
+    }
+
+    /** Back, the tabs and Save. */
+    private View header() {
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(Ui.button(this, getString(R.string.back), Ui.colors.neutral, 18, v -> finish()));
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setBackground(Ui.box(this, Ui.colors.card, 18));
+        bar.setPadding(gap / 3, gap / 3, gap / 3, gap / 3);
+        int[] names = {R.string.tab_connection, R.string.tab_doors, R.string.tab_safety, R.string.tab_look,
+                R.string.tab_about};
+        for (Rules.Tab t : Rules.Tab.values()) {
+            Button button = Ui.button(this, getString(names[t.ordinal()]), Ui.colors.card, 18, v -> {
+                say("", Ui.colors.muted);
+                showTab(t);
+            });
+            button.setPadding(gap / 2, gap / 2, gap / 2, gap / 2);
+            button.setMaxLines(1);
+            tabs[t.ordinal()] = button;
+            bar.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+        p.leftMargin = gap;
+        p.rightMargin = gap;
+        header.addView(bar, p);
+
+        header.addView(Ui.button(this, getString(R.string.save), Ui.colors.text, 18, v -> saveAndShow()));
+        return header;
+    }
+
+    private void showTab(Rules.Tab t) {
+        tab = t;
+        for (int i = 0; i < pages.length; i++) {
+            pages[i].setVisibility(i == t.ordinal() ? View.VISIBLE : View.GONE);
+            paintOption(tabs[i], i == t.ordinal());
+        }
+        // The tab not chosen is flat on the bar.
+        for (int i = 0; i < tabs.length; i++) {
+            if (i != t.ordinal()) tabs[i].getBackground().setTint(Ui.colors.card);
+        }
+        scroll.scrollTo(0, 0);
+        if (t == Rules.Tab.ABOUT) about.shown();
+    }
+
+    private void connectionPage(LinearLayout page) {
+        LinearLayout row = row(page);
+        LinearLayout access = card(row, 2);
+        url = field(access, R.string.url_label, TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        login = Ui.button(this, getString(R.string.log_in), Ui.colors.text, 18, v -> loginOrOut());
+        addSpaced(access, login);
+        token = field(access, R.string.token_label, TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        LinearLayout tools = card(row, 1);
+        wide(tools, getString(R.string.test_connection), this::testConnection);
+        wide(tools, getString(R.string.import_json), this::importJson);
+    }
+
+    private void doorsPage(LinearLayout page) {
+        LinearLayout both = wideCard(page);
+        both.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout number = column(both, 0);
+        number.addView(Ui.text(this, getString(R.string.doors_label), 16, Ui.colors.muted));
+        LinearLayout counts = new LinearLayout(this);
+        oneDoor = option(counts, "1", Ui.colors.neutral, () -> chooseDoorCount(1));
+        twoDoors = option(counts, "2", Ui.colors.neutral, () -> chooseDoorCount(2));
+        number.addView(counts);
+        open = chooser(column(both, 1), getString(R.string.script_open_label), true);
+        close = chooser(column(both, 1), getString(R.string.script_close_label), true);
+
+        LinearLayout row = row(page);
+        for (int i = 0; i < 2; i++) {
+            String n = String.valueOf(i + 1);
+            doorBox[i] = card(row, 1);
+            doorName[i] = field(doorBox[i], getString(R.string.door_name_label, n), TEXT);
+            doorState[i] = chooser(doorBox[i], getString(R.string.door_state_label, n), false);
+            pairBox[i] = box(doorBox[i]);
+            doorOpen[i] = chooser(pairBox[i], getString(R.string.door_open_label, n), true);
+            doorClose[i] = chooser(pairBox[i], getString(R.string.door_close_label, n), true);
+            doorId[i] = field(pairBox[i], getString(R.string.door_id_label, n), TEXT);
+        }
+    }
+
+    private void safetyPage(LinearLayout page) {
+        LinearLayout row = row(page);
+        LinearLayout home = card(row, 1);
+        wifi = field(home, R.string.wifi_label, TEXT);
+        wide(home, getString(R.string.add_wifi), this::addWifi);
+        distance = field(card(row, 1), R.string.distance_label, InputType.TYPE_CLASS_NUMBER);
+    }
+
+    private void lookPage(LinearLayout page) {
+        LinearLayout row = row(page);
+        LinearLayout first = card(row, 1);
+        first.addView(Ui.text(this, getString(R.string.side_label), 16, Ui.colors.muted));
         LinearLayout sides = new LinearLayout(this);
         left = action(sides, R.string.left, Ui.colors.neutral, () -> chooseSide("left"));
         right = action(sides, R.string.right, Ui.colors.neutral, () -> chooseSide("right"));
-        addSpaced(fields, sides, m);
-
-        fields.addView(Ui.text(this, getString(R.string.theme_label), 16, Ui.colors.muted));
+        addSpaced(first, sides);
+        first.addView(Ui.text(this, getString(R.string.theme_label), 16, Ui.colors.muted));
         LinearLayout themes = new LinearLayout(this);
         themeAuto = action(themes, R.string.theme_auto, Ui.colors.neutral, () -> chooseTheme("auto"));
         themeLight = action(themes, R.string.theme_light, Ui.colors.neutral, () -> chooseTheme("light"));
         themeDark = action(themes, R.string.theme_dark, Ui.colors.neutral, () -> chooseTheme("dark"));
-        addSpaced(fields, themes, m);
-        if (AppSettings.load(this).theme.equals("auto")) {
+        addSpaced(first, themes);
+        AppSettings current = AppSettings.load(this);
+        if (current.theme.equals("auto")) {
             // What the car says, so that it can be seen whether automatic follows it.
-            addSpaced(fields, Ui.text(this, carTheme(), 16, Ui.colors.muted), m);
+            addSpaced(first, Ui.text(this, carTheme(), 16, Ui.colors.muted));
         }
 
-        fields.addView(Ui.text(this, getString(R.string.screen_label), 16, Ui.colors.muted));
+        LinearLayout second = card(row, 1);
+        second.addView(Ui.text(this, getString(R.string.screen_label), 16, Ui.colors.muted));
         LinearLayout screens = new LinearLayout(this);
         fullScreen = action(screens, R.string.full_screen, Ui.colors.neutral, () -> chooseWindowed(false));
         windowMode = action(screens, R.string.window_preview, Ui.colors.neutral, () -> chooseWindowed(true));
-        addSpaced(fields, screens, m);
-
-        fields.addView(Ui.text(this, getString(R.string.language_label), 16, Ui.colors.muted));
-        AppSettings current = AppSettings.load(this);
+        addSpaced(second, screens);
+        second.addView(Ui.text(this, getString(R.string.language_label), 16, Ui.colors.muted));
         String choice = getString(R.string.car_language);
         for (int i = 0; i < Rules.LANGUAGES.length; i++) {
             if (Rules.LANGUAGES[i].equals(current.language)) choice = Texts.NAMES[i];
         }
-        addSpaced(fields, Ui.button(this, choice + "  ▾", Ui.colors.neutral, 18, v -> chooseLanguage()), m);
-
-        int text = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
-        url = field(fields, R.string.url_label, text | InputType.TYPE_TEXT_VARIATION_URI);
-        login = Ui.button(this, getString(R.string.log_in), Ui.colors.text, 18, v -> loginOrOut());
-        addSpaced(fields, login, m);
-        token = field(fields, R.string.token_label, text | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        open = chooser(fields, getString(R.string.script_open_label), true);
-        close = chooser(fields, getString(R.string.script_close_label), true);
-        fields.addView(Ui.text(this, getString(R.string.doors_label), 16, Ui.colors.muted));
-        LinearLayout counts = new LinearLayout(this);
-        oneDoor = option(counts, "1", Ui.colors.neutral, () -> chooseDoorCount(1));
-        twoDoors = option(counts, "2", Ui.colors.neutral, () -> chooseDoorCount(2));
-        addSpaced(fields, counts, m);
-        for (int i = 0; i < 2; i++) {
-            String number = String.valueOf(i + 1);
-            doorBox[i] = box(fields);
-            doorName[i] = field(doorBox[i], getString(R.string.door_name_label, number), text);
-            doorState[i] = chooser(doorBox[i], getString(R.string.door_state_label, number), false);
-            pairBox[i] = box(doorBox[i]);
-            doorOpen[i] = chooser(pairBox[i], getString(R.string.door_open_label, number), true);
-            doorClose[i] = chooser(pairBox[i], getString(R.string.door_close_label, number), true);
-            doorId[i] = field(pairBox[i], getString(R.string.door_id_label, number), text);
-        }
-        wifi = field(fields, R.string.wifi_label, text);
-        addSpaced(fields, Ui.button(this, getString(R.string.add_wifi), Ui.colors.neutral, 18,
-                v -> addWifi()), m);
-        distance = field(fields, R.string.distance_label, InputType.TYPE_CLASS_NUMBER);
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(fields);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        setContentView(root);
-        show(current);
+        addSpaced(second, Ui.button(this, choice + "  ▾", Ui.colors.neutral, 18, v -> chooseLanguage()));
     }
 
-    private void addSpaced(LinearLayout fields, View v, int m) {
+    /** What one tab shows. */
+    private LinearLayout page(LinearLayout content, Rules.Tab t) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        content.addView(l, new LinearLayout.LayoutParams(-1, -2));
+        pages[t.ordinal()] = l;
+        return l;
+    }
+
+    /** Cards side by side, as tall as the tallest. */
+    private LinearLayout row(LinearLayout page) {
+        LinearLayout l = new LinearLayout(this);
+        l.setBaselineAligned(false);
+        page.addView(l, new LinearLayout.LayoutParams(-1, -2));
+        return l;
+    }
+
+    private LinearLayout card(LinearLayout row, int weight) {
+        LinearLayout card = Ui.card(this);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, weight);
+        p.setMargins(gap / 2, 0, gap / 2, gap);
+        row.addView(card, p);
+        return card;
+    }
+
+    /** A card as wide as the page. */
+    private LinearLayout wideCard(LinearLayout page) {
+        LinearLayout card = Ui.card(this);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(gap / 2, 0, gap / 2, gap);
+        page.addView(card, p);
+        return card;
+    }
+
+    private LinearLayout column(LinearLayout row, int weight) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(weight == 0 ? -2 : 0, -2, weight);
+        p.rightMargin = gap;
+        row.addView(l, p);
+        return l;
+    }
+
+    private void wide(LinearLayout parent, String name, Runnable onRun) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = gap / 2;
+        p.bottomMargin = gap / 2;
+        parent.addView(Ui.button(this, name, Ui.colors.neutral, 18, v -> onRun.run()), p);
+    }
+
+    private void addSpaced(LinearLayout fields, View v) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-        p.topMargin = m / 4;
-        p.bottomMargin = m;
+        p.topMargin = gap / 2;
+        p.bottomMargin = gap;
         fields.addView(v, p);
     }
 
@@ -426,6 +571,16 @@ public final class SettingsActivity extends Activity {
         return a;
     }
 
+    /** As the Save button: goes to the tab of whatever is wrong. */
+    private void saveAndShow() {
+        try {
+            readFields();
+        } catch (Rules.Invalid e) {
+            showTab(Rules.tab(e.field));
+        }
+        save();
+    }
+
     private boolean save() {
         try {
             AppSettings a = readFields();
@@ -460,6 +615,7 @@ public final class SettingsActivity extends Activity {
         try {
             a = readFields();
         } catch (Rules.Invalid e) {
+            showTab(Rules.tab(e.field));
             say(Texts.invalid(this, e), Ui.colors.errorText);
             return;
         }

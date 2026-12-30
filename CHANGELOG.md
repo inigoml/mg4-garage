@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2 - not released yet
+
+- Settings in tabs: Connection, Doors, Safety, Appearance and About. Save or Test with something wrong goes to its tab.
+- About: the version you have, checking GitHub for a newer one, and downloading and installing it from the app. It needs the "install unknown apps" permission, which Android asks for the first time.
+
 ## 2.1 - 2026-12-30
 
 - Light theme, and a setting for light, dark or automatic (following the car's day and night). Dark stays the default.

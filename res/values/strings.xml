@@ -106,4 +106,21 @@
     <string name="full_screen">Full screen</string>
     <string name="window_preview">Window (preview)</string>
     <string name="close_window">Close the window</string>
+    <string name="tab_connection">Connection</string>
+    <string name="tab_doors">Doors</string>
+    <string name="tab_safety">Safety</string>
+    <string name="tab_look">Appearance</string>
+    <string name="tab_about">About</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="checking_updates">Checking for updates…</string>
+    <string name="up_to_date">You have the latest version</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_install">Download and install</string>
+    <string name="downloading">Downloading…</string>
+    <string name="update_check_failed">Could not check. Is the car connected to the internet?</string>
+    <string name="update_failed">Could not download the update</string>
+    <string name="install_failed">Could not install (%1$s). You can download it from the address shown here.</string>
+    <string name="install_cancelled">Installation cancelled</string>
+    <string name="about_license">Open source (MIT). Not affiliated with MG Motor or SAIC.</string>
 </resources>

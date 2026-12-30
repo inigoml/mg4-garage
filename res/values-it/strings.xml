@@ -106,4 +106,21 @@
     <string name="full_screen">Schermo intero</string>
     <string name="window_preview">Finestra (anteprima)</string>
     <string name="close_window">Chiudi la finestra</string>
+    <string name="tab_connection">Connessione</string>
+    <string name="tab_doors">Porte</string>
+    <string name="tab_safety">Sicurezza</string>
+    <string name="tab_look">Aspetto</string>
+    <string name="tab_about">Informazioni</string>
+    <string name="version_label">Versione %1$s</string>
+    <string name="check_updates">Cerca aggiornamenti</string>
+    <string name="checking_updates">Ricerca aggiornamenti…</string>
+    <string name="up_to_date">Hai l\'ultima versione</string>
+    <string name="update_available">È disponibile la versione %1$s</string>
+    <string name="update_install">Scarica e installa</string>
+    <string name="downloading">Download…</string>
+    <string name="update_check_failed">Controllo non riuscito. L\'auto è connessa a internet?</string>
+    <string name="update_failed">Impossibile scaricare l\'aggiornamento</string>
+    <string name="install_failed">Installazione non riuscita (%1$s). Puoi scaricarla dall\'indirizzo mostrato qui.</string>
+    <string name="install_cancelled">Installazione annullata</string>
+    <string name="about_license">Open source (MIT). Non affiliato a MG Motor o SAIC.</string>
 </resources>

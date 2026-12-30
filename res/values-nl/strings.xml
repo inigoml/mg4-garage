@@ -106,4 +106,21 @@
     <string name="full_screen">Volledig scherm</string>
     <string name="window_preview">Venster (preview)</string>
     <string name="close_window">Venster sluiten</string>
+    <string name="tab_connection">Verbinding</string>
+    <string name="tab_doors">Deuren</string>
+    <string name="tab_safety">Veiligheid</string>
+    <string name="tab_look">Weergave</string>
+    <string name="tab_about">Over</string>
+    <string name="version_label">Versie %1$s</string>
+    <string name="check_updates">Zoeken naar updates</string>
+    <string name="checking_updates">Zoeken naar updates…</string>
+    <string name="up_to_date">Je hebt de nieuwste versie</string>
+    <string name="update_available">Versie %1$s is beschikbaar</string>
+    <string name="update_install">Downloaden en installeren</string>
+    <string name="downloading">Downloaden…</string>
+    <string name="update_check_failed">Controleren mislukt. Heeft de auto internet?</string>
+    <string name="update_failed">De update kon niet worden gedownload</string>
+    <string name="install_failed">Installeren mislukt (%1$s). Je kunt de update downloaden van het adres dat hier staat.</string>
+    <string name="install_cancelled">Installatie geannuleerd</string>
+    <string name="about_license">Open source (MIT). Niet verbonden aan MG Motor of SAIC.</string>
 </resources>

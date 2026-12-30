@@ -106,4 +106,21 @@
     <string name="full_screen">Koko näyttö</string>
     <string name="window_preview">Ikkuna (esikatselu)</string>
     <string name="close_window">Sulje ikkuna</string>
+    <string name="tab_connection">Yhteys</string>
+    <string name="tab_doors">Ovet</string>
+    <string name="tab_safety">Turvallisuus</string>
+    <string name="tab_look">Ulkoasu</string>
+    <string name="tab_about">Tietoja</string>
+    <string name="version_label">Versio %1$s</string>
+    <string name="check_updates">Tarkista päivitykset</string>
+    <string name="checking_updates">Tarkistetaan päivityksiä…</string>
+    <string name="up_to_date">Sinulla on uusin versio</string>
+    <string name="update_available">Versio %1$s on saatavilla</string>
+    <string name="update_install">Lataa ja asenna</string>
+    <string name="downloading">Ladataan…</string>
+    <string name="update_check_failed">Tarkistus epäonnistui. Onko autossa internetyhteys?</string>
+    <string name="update_failed">Päivitystä ei voitu ladata</string>
+    <string name="install_failed">Asennus epäonnistui (%1$s). Voit ladata sen tässä näkyvästä osoitteesta.</string>
+    <string name="install_cancelled">Asennus peruutettiin</string>
+    <string name="about_license">Avoin lähdekoodi (MIT). Ei yhteyttä MG Motoriin tai SAIC:hen.</string>
 </resources>

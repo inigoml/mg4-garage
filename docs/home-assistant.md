@@ -35,7 +35,7 @@ Home Assistant has no way to limit a user to the garage: whoever holds the car's
 
 ## Log in from the app
 
-1. In the app open **Settings** and type the address.
+1. In the app open **Settings → Connection** and type the address.
 2. Tap **Log in to Home Assistant**. Your Home Assistant login page opens inside the app, with a notice that `https://github.com/inigoml/mg4-garage` is asking for access: that is the name the app identifies itself with. Nothing is downloaded from that address.
 3. Type the user and password of the car's user.
 
@@ -61,7 +61,7 @@ It is valid for 10 years. Delete it in the same place if the car or the file is 
 
 ## Choose the entities
 
-Once connected, each field in **Settings** has a **Choose…** button that lists what Home Assistant has:
+Once connected, each field in **Settings → Doors** has a **Choose…** button that lists what Home Assistant has:
 
 | Field | Listed |
 |---|---|
@@ -146,7 +146,7 @@ data:
 
 The door must open and `input_select.garaje_exterior_estado` must go `abriendo` → `abierta`. Then try `script.garaje_cerrar`, and then without `data` for both doors.
 
-In the app, **Settings → Test connection** checks the address, the login or token, and that every chosen entity exists, without moving anything.
+In the app, **Settings → Connection → Test connection** checks the address, the login or token, and that every chosen entity exists, without moving anything.
 
 ## The contract with the app
 

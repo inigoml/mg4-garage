@@ -23,7 +23,7 @@ On the first build a new key is created in `signing/` (ignored by git). **Back i
 The build runs them. On their own:
 
 ```powershell
-javac -encoding UTF-8 --release 11 -d out src/io/github/inigoml/mg4garage/Rules.java src/io/github/inigoml/mg4garage/HaClient.java src/io/github/inigoml/mg4garage/HaAuth.java test/io/github/inigoml/mg4garage/Tests.java
+javac -encoding UTF-8 --release 11 -d out src/io/github/inigoml/mg4garage/Rules.java src/io/github/inigoml/mg4garage/HaClient.java src/io/github/inigoml/mg4garage/HaAuth.java src/io/github/inigoml/mg4garage/Update.java test/io/github/inigoml/mg4garage/Tests.java
 java -cp out io.github.inigoml.mg4garage.Tests res
 ```
 
@@ -39,6 +39,7 @@ The screens are not covered by automated tests. Check them on the car or on an e
 - [ ] With the server down the doors show "No data".
 - [ ] Nothing is requested while the app is in the background.
 - [ ] Updating over the previous version keeps the settings.
+- [ ] About shows the right version and, on a build with a lower `versionName` and no higher `versionCode` than the latest release, installs that release.
 - [ ] No text is cut in any language you changed.
 
 ## Translating
@@ -54,7 +55,7 @@ All text the user reads is in the resources; only the language names are written
 1. Raise `versionCode` and `versionName` in `AndroidManifest.xml` and add an entry to `CHANGELOG.md`.
 2. Build with the release key and go through the checklist above.
 3. Check that the APK carries no personal data.
-4. Tag `vX.Y`, matching `versionName`, and publish a **stable** GitHub release (not a pre-release) with the APK attached as `mg4-garage-X.Y.apk`:
+4. Tag `vX.Y`, matching `versionName`, and publish a **stable** GitHub release (not a pre-release) with the APK attached as `mg4-garage-X.Y.apk`. Installed apps find updates by that tag and file name, so keep both exactly:
 
 ```powershell
 Copy-Item garage.apk mg4-garage-X.Y.apk

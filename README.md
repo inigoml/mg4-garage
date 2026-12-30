@@ -12,7 +12,8 @@ An Android app for the screen of the MG4 that opens and closes one or two garage
 - **Light, dark or automatic theme.** Automatic follows the car's day and night.
 - **Window mode (preview):** the app in a window of half the screen, over what you had open.
 - **14 languages:** English, Spanish, French, Italian, Polish, Dutch, German, Portuguese, Greek, Norwegian, Danish, Swedish, Finnish and Turkish.
-- Plain Java, no libraries, no analytics. It talks to your Home Assistant and to nothing else.
+- **Updates from the app:** Settings → About says which version you have and installs the newest one from GitHub.
+- Plain Java, no libraries, no analytics. It talks to your Home Assistant, and to GitHub only when you open About.
 
 ## Screenshots
 
@@ -24,13 +25,13 @@ An Android app for the screen of the MG4 that opens and closes one or two garage
 |---|---|
 | ![Door by door](docs/images/doors.png) | ![Main screen with one door](docs/images/main-one-door.png) |
 
-| Settings: connection | Settings: each door |
+| Settings: connection | Settings: doors |
 |---|---|
-| ![Address, login, token and what opens and closes](docs/images/settings.png) | ![Name, state, own actions and id of each door](docs/images/settings-doors.png) |
+| ![Address, login, token, test and import](docs/images/settings.png) | ![What opens and closes, and each door](docs/images/settings-doors.png) |
 
-| Choosing from Home Assistant |
-|---|
-| ![List of scripts and covers](docs/images/picker.png) |
+| Choosing from Home Assistant | About and updates |
+|---|---|
+| ![List of scripts and covers](docs/images/picker.png) | ![Version and check for updates](docs/images/about.png) |
 
 ## Requirements
 
@@ -42,9 +43,17 @@ An Android app for the screen of the MG4 that opens and closes one or two garage
 1. Prepare [Home Assistant](docs/home-assistant.md).
 2. Download `mg4-garage-<version>.apk` from [Releases](https://github.com/inigoml/mg4-garage/releases) and install it in the car.
 3. Open the app and allow location.
-4. In **Settings**, type the address of your Home Assistant and tap **Log in to Home Assistant**.
-5. Set the number of doors, and use **Choose…** to pick what opens, what closes and the state of each door.
-6. Tap **Save**, then **Test connection**.
+4. In **Settings → Connection**, type the address of your Home Assistant and tap **Log in to Home Assistant**.
+5. In **Doors**, set the number of doors, and use **Choose…** to pick what opens, what closes and the state of each door.
+6. Tap **Save**, then **Connection → Test connection**.
+
+## Updating
+
+**Settings → About** shows the version you have and looks for a newer release. **Download and install** fetches it from this repository and hands it to Android, which asks you to confirm; settings are kept. The first time, Android also asks you to allow installing apps from MG4 Garage. The app closes when the update is installed: open it again.
+
+If your car does not let the app install, download the APK from [Releases](https://github.com/inigoml/mg4-garage/releases) and install it as you did the first time.
+
+Versions before 2.2 cannot update themselves.
 
 ## Connecting to Home Assistant
 
@@ -79,15 +88,15 @@ A token is too long to type comfortably. Create `garage.json`:
 | `max_distance_m` | `500` (`0` removes the limit) |
 | `button_side` | `left` or `right` |
 
-Copy it to a USB stick or to the car's `Download` folder and tap **Settings → Import garage.json**. Then **delete the file everywhere**: it contains the token.
+Copy it to a USB stick or to the car's `Download` folder and tap **Settings → Connection → Import garage.json**. Then **delete the file everywhere**: it contains the token.
 
 ### Home Wi-Fi
 
-With the car connected to your home network and location on: **Settings → Add the current Wi-Fi**. Repeat on each network you have. Do not add a phone's hotspot: it travels with the car and the limit would stop working.
+With the car connected to your home network and location on: **Settings → Safety → Add the current Wi-Fi**. Repeat on each network you have. Do not add a phone's hotspot: it travels with the car and the limit would stop working.
 
 ## Look
 
-In **Settings**:
+In **Settings → Appearance**:
 
 - **Theme:** *Automatic*, *Light* or *Dark* (the default). Automatic relies on Android's day and night setting; the line under the buttons shows what the car reports.
 - **Screen:** *Full screen* or *Window (preview)*. The window is centred and takes two thirds of the width and three quarters of the height, so the side you chose for Open and Close still applies inside it. Close it with **✕**, the back key or a tap outside. Settings always opens full screen.
