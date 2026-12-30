@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2 - not released yet
+## 2.2 - 2026-12-30
 
 - Settings in tabs: Connection, Doors, Safety, Appearance and About. Save or Test with something wrong goes to its tab.
 - About: the version you have, checking GitHub for a newer one, and downloading and installing it from the app. It needs the "install unknown apps" permission, which Android asks for the first time.
