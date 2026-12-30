@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1 - not released yet
+## 2.1 - 2026-12-30
 
 - Light theme, and a setting for light, dark or automatic (following the car's day and night). Dark stays the default.
 - Window mode, a preview: the app in a centred window of half the screen, over what was there.
