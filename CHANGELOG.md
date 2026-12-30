@@ -5,6 +5,7 @@
 - Light theme, and a setting for light, dark or automatic (following the car's day and night). Dark stays the default.
 - Window mode, a preview: the app in a centred window of half the screen, over what was there.
 - Turkish.
+- The app is called "MG4 Garage" (translated), also under its icon.
 
 ## 2.0 - 2026-12-28
 

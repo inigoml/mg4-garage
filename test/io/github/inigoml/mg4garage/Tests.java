@@ -38,6 +38,21 @@ public final class Tests {
             if (id.equals("en")) continue;
             check("strings " + id, base, keys(res + "/values-" + id + "/strings.xml"));
         }
+        // The name under the icon tells it apart from other garage apps.
+        for (String id : Rules.LANGUAGES) {
+            String folder = id.equals("en") ? "/values" : "/values-" + id;
+            check("name " + id, true, text(res + folder + "/strings.xml", "app_name").startsWith("MG4 "));
+        }
+    }
+
+    static String text(String path, String key) throws Exception {
+        org.w3c.dom.NodeList n = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                .newDocumentBuilder().parse(new java.io.File(path)).getElementsByTagName("string");
+        for (int i = 0; i < n.getLength(); i++) {
+            org.w3c.dom.Element e = (org.w3c.dom.Element) n.item(i);
+            if (e.getAttribute("name").equals(key)) return e.getTextContent();
+        }
+        return "";
     }
 
     static java.util.Map<String, String> keys(String path) throws Exception {

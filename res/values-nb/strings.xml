@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Garasje</string>
+    <string name="app_name">MG4 Garasje</string>
     <string name="settings">Innstillinger</string>
     <string name="open">Åpne</string>
     <string name="close">Lukk</string>
