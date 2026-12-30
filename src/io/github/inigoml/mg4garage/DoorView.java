@@ -32,7 +32,7 @@ final class DoorView extends View {
         // The frame is laid out in pixels: Android 9 draws scaled paths blurry.
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(3 * scale);
-        paint.setColor(0xFF596273);
+        paint.setColor(Ui.colors.frame);
         paint.setPathEffect(noData ? new DashPathEffect(new float[] {6 * scale, 5 * scale}, 0) : null);
         Path frame = new Path();
         frame.moveTo(5, 78);
@@ -56,7 +56,7 @@ final class DoorView extends View {
 
         paint.setStyle(Paint.Style.FILL);
         if (noData) {
-            paint.setColor(Ui.GRAY);
+            paint.setColor(Ui.colors.muted);
             paint.setTextSize(34);
             paint.setTextAlign(Paint.Align.CENTER);
             c.drawText("?", 55, 56, paint);
@@ -69,7 +69,7 @@ final class DoorView extends View {
             case CLOSING: slats = 3; break;
             default: slats = 2; break;
         }
-        paint.setColor(status == Rules.DoorState.CLOSED ? 0xFFD5DAE1 : Ui.AMBER);
+        paint.setColor(status == Rules.DoorState.CLOSED ? Ui.colors.slatClosed : Ui.colors.slatMoving);
         for (int i = 0; i < slats; i++) c.drawRect(12, 15 + i * 16, 98, 28 + i * 16, paint);
 
         // Arrow under the slats while it moves.

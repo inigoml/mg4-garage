@@ -22,6 +22,10 @@ public final class Tests {
         check(name, "rejected", real);
     }
 
+    static String size(int[] s) {
+        return s[0] + "x" + s[1];
+    }
+
     static String pair(String[] p) {
         return p[0] + "/" + p[1];
     }
@@ -127,7 +131,29 @@ public final class Tests {
         check("one rejection is retried: an access token may be stale", true, Rules.keepPolling(1));
         check("stops after two: Home Assistant counts failed logins", false, Rules.keepPolling(2));
 
-        check("13 languages", 13, Rules.LANGUAGES.length);
+        java.util.Locale deviceLocale = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(new java.util.Locale("tr", "TR"));
+        check("capitals read the same on a Turkish device", "light right",
+                Rules.theme("LIGHT") + " " + Rules.side("RIGHT"));
+        java.util.Locale.setDefault(deviceLocale);
+
+        check("light theme", "light", Rules.theme(" Light "));
+        check("automatic theme", "auto", Rules.theme("auto"));
+        check("an update keeps the dark theme", "dark", Rules.theme(null));
+        check("odd theme", "dark", Rules.theme("blue"));
+        // Android's uiMode: 0x10 is "not night", 0x20 is "night"; the low bits say what kind of device.
+        check("light stays light at night", false, Rules.dark("light", 0x23));
+        check("dark stays dark by day", true, Rules.dark("dark", 0x13));
+        check("automatic by day", false, Rules.dark("auto", 0x13));
+        check("automatic at night", true, Rules.dark("auto", 0x23));
+        check("automatic when the car does not say", true, Rules.dark("auto", 0x03));
+
+        check("window on the MG4: half of the screen", "1280x540", size(Rules.windowSize(1920, 720, 1.25f)));
+        check("bigger text needs a bigger window", "1350x630", size(Rules.windowSize(1920, 720, 1.5f)));
+        check("a small screen is nearly filled", "760x420", size(Rules.windowSize(800, 480, 1f)));
+
+        check("14 languages", 14, Rules.LANGUAGES.length);
+        check("a car in Turkish", "tr", Rules.language("", "tr"));
         check("car language", "fr", Rules.language("", "fr"));
         check("chosen language wins", "el", Rules.language("el", "fr"));
         check("norwegian no", "nb", Rules.language("", "no"));

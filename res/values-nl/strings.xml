@@ -96,4 +96,14 @@
     <string name="door_open_label">Deur %1$s: eigen script of cover om te openen (optioneel)</string>
     <string name="door_close_label">Deur %1$s: eigen script of cover om te sluiten (optioneel)</string>
     <string name="door_action_needed">Deur %1$s heeft een eigen script of cover nodig om te openen en te sluiten</string>
+    <string name="theme_label">Thema</string>
+    <string name="theme_auto">Automatisch</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="theme_auto_now">De auto geeft nu aan: %1$s</string>
+    <string name="theme_auto_unknown">De auto geeft niet aan of het dag of nacht is: donker wordt gebruikt</string>
+    <string name="screen_label">Scherm</string>
+    <string name="full_screen">Volledig scherm</string>
+    <string name="window_preview">Venster (preview)</string>
+    <string name="close_window">Venster sluiten</string>
 </resources>

@@ -7,6 +7,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.InputType;
@@ -28,8 +30,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Connection (login or token), what opens and closes, doors, Wi-Fi, distance, button side and language;
- * typed in, chosen from Home Assistant or imported from garage.json.
+ * Connection (login or token), what opens and closes, doors, Wi-Fi, distance, button side, theme, window
+ * mode and language; typed in, chosen from Home Assistant or imported from garage.json.
  */
 public final class SettingsActivity extends Activity {
     private static final String FILE_NAME = "garage.json";
@@ -44,6 +46,9 @@ public final class SettingsActivity extends Activity {
     private EditText url, token, open, close, wifi, distance;
     private final EditText[] doorName = new EditText[2], doorId = new EditText[2], doorState = new EditText[2];
     private final EditText[] doorOpen = new EditText[2], doorClose = new EditText[2];
+    /** Theme the screen was built with. */
+    private boolean dark;
+    private Button themeAuto, themeLight, themeDark, fullScreen, windowMode;
     /** Everything of one door, and inside it what only makes sense with two. */
     private final LinearLayout[] doorBox = new LinearLayout[2], pairBox = new LinearLayout[2];
     private Button left, right, oneDoor, twoDoors, login;
@@ -58,6 +63,8 @@ public final class SettingsActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle b) {
+        setTheme(Ui.applyTheme(this, false));
+        dark = Ui.wantsDark(this);
         super.onCreate(b);
         int m = Ui.dp(this, 20);
         LinearLayout root = new LinearLayout(this);
@@ -65,44 +72,61 @@ public final class SettingsActivity extends Activity {
         root.setPadding(m, m / 2, m, m / 2);
 
         LinearLayout actions = new LinearLayout(this);
-        action(actions, R.string.back, Ui.NEUTRAL, this::finish);
-        action(actions, R.string.import_json, Ui.NEUTRAL, this::importJson);
-        action(actions, R.string.test_connection, Ui.NEUTRAL, this::testConnection);
-        action(actions, R.string.save, Ui.WHITE, this::save);
+        action(actions, R.string.back, Ui.colors.neutral, this::finish);
+        action(actions, R.string.import_json, Ui.colors.neutral, this::importJson);
+        action(actions, R.string.test_connection, Ui.colors.neutral, this::testConnection);
+        action(actions, R.string.save, Ui.colors.text, this::save);
         root.addView(actions);
 
-        status = Ui.text(this, "", 20, Ui.GRAY);
+        status = Ui.text(this, "", 20, Ui.colors.muted);
         status.setPadding(0, m / 2, 0, m / 2);
         root.addView(status);
 
         LinearLayout fields = new LinearLayout(this);
         fields.setOrientation(LinearLayout.VERTICAL);
 
-        fields.addView(Ui.text(this, getString(R.string.side_label), 16, Ui.GRAY));
+        fields.addView(Ui.text(this, getString(R.string.side_label), 16, Ui.colors.muted));
         LinearLayout sides = new LinearLayout(this);
-        left = action(sides, R.string.left, Ui.NEUTRAL, () -> chooseSide("left"));
-        right = action(sides, R.string.right, Ui.NEUTRAL, () -> chooseSide("right"));
+        left = action(sides, R.string.left, Ui.colors.neutral, () -> chooseSide("left"));
+        right = action(sides, R.string.right, Ui.colors.neutral, () -> chooseSide("right"));
         addSpaced(fields, sides, m);
 
-        fields.addView(Ui.text(this, getString(R.string.language_label), 16, Ui.GRAY));
+        fields.addView(Ui.text(this, getString(R.string.theme_label), 16, Ui.colors.muted));
+        LinearLayout themes = new LinearLayout(this);
+        themeAuto = action(themes, R.string.theme_auto, Ui.colors.neutral, () -> chooseTheme("auto"));
+        themeLight = action(themes, R.string.theme_light, Ui.colors.neutral, () -> chooseTheme("light"));
+        themeDark = action(themes, R.string.theme_dark, Ui.colors.neutral, () -> chooseTheme("dark"));
+        addSpaced(fields, themes, m);
+        if (AppSettings.load(this).theme.equals("auto")) {
+            // What the car says, so that it can be seen whether automatic follows it.
+            addSpaced(fields, Ui.text(this, carTheme(), 16, Ui.colors.muted), m);
+        }
+
+        fields.addView(Ui.text(this, getString(R.string.screen_label), 16, Ui.colors.muted));
+        LinearLayout screens = new LinearLayout(this);
+        fullScreen = action(screens, R.string.full_screen, Ui.colors.neutral, () -> chooseWindowed(false));
+        windowMode = action(screens, R.string.window_preview, Ui.colors.neutral, () -> chooseWindowed(true));
+        addSpaced(fields, screens, m);
+
+        fields.addView(Ui.text(this, getString(R.string.language_label), 16, Ui.colors.muted));
         AppSettings current = AppSettings.load(this);
         String choice = getString(R.string.car_language);
         for (int i = 0; i < Rules.LANGUAGES.length; i++) {
             if (Rules.LANGUAGES[i].equals(current.language)) choice = Texts.NAMES[i];
         }
-        addSpaced(fields, Ui.button(this, choice + "  ▾", Ui.NEUTRAL, 18, v -> chooseLanguage()), m);
+        addSpaced(fields, Ui.button(this, choice + "  ▾", Ui.colors.neutral, 18, v -> chooseLanguage()), m);
 
         int text = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
         url = field(fields, R.string.url_label, text | InputType.TYPE_TEXT_VARIATION_URI);
-        login = Ui.button(this, getString(R.string.log_in), Ui.WHITE, 18, v -> loginOrOut());
+        login = Ui.button(this, getString(R.string.log_in), Ui.colors.text, 18, v -> loginOrOut());
         addSpaced(fields, login, m);
         token = field(fields, R.string.token_label, text | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         open = chooser(fields, getString(R.string.script_open_label), true);
         close = chooser(fields, getString(R.string.script_close_label), true);
-        fields.addView(Ui.text(this, getString(R.string.doors_label), 16, Ui.GRAY));
+        fields.addView(Ui.text(this, getString(R.string.doors_label), 16, Ui.colors.muted));
         LinearLayout counts = new LinearLayout(this);
-        oneDoor = option(counts, "1", Ui.NEUTRAL, () -> chooseDoorCount(1));
-        twoDoors = option(counts, "2", Ui.NEUTRAL, () -> chooseDoorCount(2));
+        oneDoor = option(counts, "1", Ui.colors.neutral, () -> chooseDoorCount(1));
+        twoDoors = option(counts, "2", Ui.colors.neutral, () -> chooseDoorCount(2));
         addSpaced(fields, counts, m);
         for (int i = 0; i < 2; i++) {
             String number = String.valueOf(i + 1);
@@ -115,7 +139,7 @@ public final class SettingsActivity extends Activity {
             doorId[i] = field(pairBox[i], getString(R.string.door_id_label, number), text);
         }
         wifi = field(fields, R.string.wifi_label, text);
-        addSpaced(fields, Ui.button(this, getString(R.string.add_wifi), Ui.NEUTRAL, 18,
+        addSpaced(fields, Ui.button(this, getString(R.string.add_wifi), Ui.colors.neutral, 18,
                 v -> addWifi()), m);
         distance = field(fields, R.string.distance_label, InputType.TYPE_CLASS_NUMBER);
         ScrollView scroll = new ScrollView(this);
@@ -153,12 +177,12 @@ public final class SettingsActivity extends Activity {
 
     /** A field that can be typed or chosen from what Home Assistant has. */
     private EditText chooser(LinearLayout fields, String name, boolean forAction) {
-        fields.addView(Ui.text(this, name, 16, Ui.GRAY));
+        fields.addView(Ui.text(this, name, 16, Ui.colors.muted));
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         EditText e = input(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         row.addView(e, new LinearLayout.LayoutParams(0, -2, 1));
-        row.addView(Ui.button(this, getString(R.string.choose), Ui.NEUTRAL, 18,
+        row.addView(Ui.button(this, getString(R.string.choose), Ui.colors.neutral, 18,
                 v -> choose(name, e, forAction)));
         fields.addView(row, new LinearLayout.LayoutParams(-1, -2));
         return e;
@@ -169,7 +193,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private EditText field(LinearLayout fields, String name, int type) {
-        fields.addView(Ui.text(this, name, 16, Ui.GRAY));
+        fields.addView(Ui.text(this, name, 16, Ui.colors.muted));
         EditText e = input(type);
         fields.addView(e, new LinearLayout.LayoutParams(-1, -2));
         return e;
@@ -183,8 +207,8 @@ public final class SettingsActivity extends Activity {
         e.setSingleLine(true);
         e.setTextSize(20);
         e.setGravity(Gravity.CENTER_VERTICAL);
-        e.setTextColor(Ui.WHITE);
-        e.setHintTextColor(Ui.GRAY);
+        e.setTextColor(Ui.colors.text);
+        e.setHintTextColor(Ui.colors.muted);
         return e;
     }
 
@@ -204,6 +228,42 @@ public final class SettingsActivity extends Activity {
         wifi.setText(a.homeWifi);
         distance.setText(String.valueOf(a.maxDistance));
         highlightSide(a.buttonSide);
+        paintOption(themeAuto, a.theme.equals("auto"));
+        paintOption(themeLight, a.theme.equals("light"));
+        paintOption(themeDark, a.theme.equals("dark"));
+        paintOption(fullScreen, !a.windowed);
+        paintOption(windowMode, a.windowed);
+    }
+
+    private String carTheme() {
+        int night = Resources.getSystem().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (night == Configuration.UI_MODE_NIGHT_UNDEFINED) return getString(R.string.theme_auto_unknown);
+        return getString(R.string.theme_auto_now,
+                getString(night == Configuration.UI_MODE_NIGHT_YES ? R.string.theme_dark : R.string.theme_light));
+    }
+
+    /** Saved at once; the screen is drawn again with the new colours. */
+    private void chooseTheme(String theme) {
+        AppSettings a = AppSettings.load(this);
+        a.theme = theme;
+        a.save(this);
+        recreate();
+    }
+
+    /** Saved at once; it shows when going back. */
+    private void chooseWindowed(boolean windowed) {
+        AppSettings a = AppSettings.load(this);
+        a.windowed = windowed;
+        a.save(this);
+        paintOption(fullScreen, !windowed);
+        paintOption(windowMode, windowed);
+    }
+
+    /** The car switched between day and night. */
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (Ui.wantsDark(this) != dark) recreate();
     }
 
     private void showConnection(AppSettings a) {
@@ -221,7 +281,7 @@ public final class SettingsActivity extends Activity {
             a.refreshToken = "";
             a.save(this);
             showConnection(a);
-            say("", Ui.GRAY);
+            say("", Ui.colors.muted);
             // Best effort: with no connection the login expires on its own.
             new Thread(() -> HaAuth.logout(server, refresh, 8_000, 8_000)).start();
             return;
@@ -231,7 +291,7 @@ public final class SettingsActivity extends Activity {
             startActivityForResult(new Intent(this, LoginActivity.class)
                     .putExtra(LoginActivity.EXTRA_URL, address), LOGIN);
         } catch (Rules.Invalid e) {
-            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+            say(Texts.invalid(this, e), Ui.colors.errorText);
         }
     }
 
@@ -241,10 +301,10 @@ public final class SettingsActivity extends Activity {
         try {
             a = readConnection();
         } catch (Rules.Invalid e) {
-            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+            say(Texts.invalid(this, e), Ui.colors.errorText);
             return;
         }
-        say(getString(R.string.loading), Ui.GRAY);
+        say(getString(R.string.loading), Ui.colors.muted);
         new Thread(() -> {
             HaClient.Response r = a.client().entities();
             List<EntityList.Entry> found = r.ok() ? EntityList.choose(r.body, forAction) : null;
@@ -253,11 +313,11 @@ public final class SettingsActivity extends Activity {
                 if (found == null) {
                     // An answer that cannot be read is reported like any other error of the server.
                     say(r.ok() ? getString(R.string.error_other, String.valueOf(r.code)) : Texts.message(this, r),
-                            Ui.ERROR_TEXT);
+                            Ui.colors.errorText);
                 } else if (found.isEmpty()) {
-                    say(getString(R.string.no_entities), Ui.ERROR_TEXT);
+                    say(getString(R.string.no_entities), Ui.colors.errorText);
                 } else {
-                    say("", Ui.GRAY);
+                    say("", Ui.colors.muted);
                     String[] names = new String[found.size()];
                     for (int i = 0; i < names.length; i++) names[i] = found.get(i).label();
                     new AlertDialog.Builder(this)
@@ -307,8 +367,8 @@ public final class SettingsActivity extends Activity {
 
     private void paintOption(Button b, boolean chosen) {
         b.setSelected(chosen);
-        b.getBackground().setTint(chosen ? Ui.WHITE : Ui.NEUTRAL);
-        b.setTextColor(chosen ? Ui.DARK : Ui.WHITE);
+        b.getBackground().setTint(chosen ? Ui.colors.text : Ui.colors.neutral);
+        b.setTextColor(chosen ? Ui.colors.onText : Ui.colors.text);
     }
 
     private void chooseLanguage() {
@@ -371,10 +431,10 @@ public final class SettingsActivity extends Activity {
             AppSettings a = readFields();
             a.save(this);
             show(a);
-            say(getString(R.string.saved), Ui.OK_TEXT);
+            say(getString(R.string.saved), Ui.colors.okText);
             return true;
         } catch (Rules.Invalid e) {
-            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+            say(Texts.invalid(this, e), Ui.colors.errorText);
             return false;
         }
     }
@@ -387,11 +447,11 @@ public final class SettingsActivity extends Activity {
         }
         String current = Wifi.current(this);
         if (current == null) {
-            say(getString(R.string.no_wifi_visible), Ui.ERROR_TEXT);
+            say(getString(R.string.no_wifi_visible), Ui.colors.errorText);
             return;
         }
         wifi.setText(Rules.addWifi(wifi.getText().toString(), current));
-        if (save()) say(getString(R.string.wifi_saved, current), Ui.OK_TEXT);
+        if (save()) say(getString(R.string.wifi_saved, current), Ui.colors.okText);
     }
 
     /** Read only: checks address, login or token, actions and states without moving anything. */
@@ -400,10 +460,10 @@ public final class SettingsActivity extends Activity {
         try {
             a = readFields();
         } catch (Rules.Invalid e) {
-            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+            say(Texts.invalid(this, e), Ui.colors.errorText);
             return;
         }
-        say(getString(R.string.testing), Ui.GRAY);
+        say(getString(R.string.testing), Ui.colors.muted);
         new Thread(() -> {
             HaClient ha = a.client();
             HaClient.Response failure = null;
@@ -428,10 +488,10 @@ public final class SettingsActivity extends Activity {
             String entity = failedEntity;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (r == null) say(getString(R.string.connection_ok), Ui.OK_TEXT);
+                if (r == null) say(getString(R.string.connection_ok), Ui.colors.okText);
                 else if (r.status == HaClient.Status.NOT_FOUND) {
-                    say(getString(R.string.not_found, entity), Ui.ERROR_TEXT);
-                } else say(Texts.message(this, r), Ui.ERROR_TEXT);
+                    say(getString(R.string.not_found, entity), Ui.colors.errorText);
+                } else say(Texts.message(this, r), Ui.colors.errorText);
             });
         }).start();
     }
@@ -453,7 +513,7 @@ public final class SettingsActivity extends Activity {
         if (code == REQUEST_STORAGE && results.length > 0) findFile();
         if (code == REQUEST_LOCATION && results.length > 0) {
             if (results[0] == PackageManager.PERMISSION_GRANTED) addWifi();
-            else say(getString(R.string.no_location_permission), Ui.ERROR_TEXT);
+            else say(getString(R.string.no_location_permission), Ui.colors.errorText);
         }
     }
 
@@ -466,7 +526,7 @@ public final class SettingsActivity extends Activity {
                     try (InputStream in = new FileInputStream(f)) {
                         apply(in);
                     } catch (IOException e) {
-                        say(getString(R.string.cannot_read, f.toString()), Ui.ERROR_TEXT);
+                        say(getString(R.string.cannot_read, f.toString()), Ui.colors.errorText);
                     }
                     return;
                 }
@@ -477,7 +537,7 @@ public final class SettingsActivity extends Activity {
         try {
             startActivityForResult(i, PICK_FILE);
         } catch (ActivityNotFoundException e) {
-            say(getString(R.string.file_not_found, FILE_NAME), Ui.ERROR_TEXT);
+            say(getString(R.string.file_not_found, FILE_NAME), Ui.colors.errorText);
         }
     }
 
@@ -501,9 +561,9 @@ public final class SettingsActivity extends Activity {
                 AppSettings a = AppSettings.load(this);
                 url.setText(a.url);
                 showConnection(a);
-                say(getString(R.string.logged_in), Ui.OK_TEXT);
+                say(getString(R.string.logged_in), Ui.colors.okText);
             } else if (result == LoginActivity.RESULT_FAILED) {
-                say(getString(R.string.login_failed), Ui.ERROR_TEXT);
+                say(getString(R.string.login_failed), Ui.colors.errorText);
             }
             return;
         }
@@ -511,7 +571,7 @@ public final class SettingsActivity extends Activity {
         try (InputStream in = getContentResolver().openInputStream(picked.getData())) {
             apply(in);
         } catch (IOException | SecurityException e) {
-            say(getString(R.string.cannot_read_chosen), Ui.ERROR_TEXT);
+            say(getString(R.string.cannot_read_chosen), Ui.colors.errorText);
         }
     }
 
@@ -523,7 +583,7 @@ public final class SettingsActivity extends Activity {
         while ((n = in.read(b)) > 0) {
             out.write(b, 0, n);
             if (out.size() > MAX_FILE_SIZE) {
-                say(getString(R.string.not_json, FILE_NAME), Ui.ERROR_TEXT);
+                say(getString(R.string.not_json, FILE_NAME), Ui.colors.errorText);
                 return;
             }
         }
@@ -532,9 +592,9 @@ public final class SettingsActivity extends Activity {
             a.importJson(new String(out.toByteArray(), StandardCharsets.UTF_8));
             a.save(this);
             show(a);
-            say(getString(R.string.imported, FILE_NAME), Ui.OK_TEXT);
+            say(getString(R.string.imported, FILE_NAME), Ui.colors.okText);
         } catch (Rules.Invalid e) {
-            say(Texts.invalid(this, e), Ui.ERROR_TEXT);
+            say(Texts.invalid(this, e), Ui.colors.errorText);
         }
     }
 

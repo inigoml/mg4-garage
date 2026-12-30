@@ -22,7 +22,9 @@ src/io/github/inigoml/mg4garage/
   EntityList.java          the entities that fit a field
   AppSettings.java         stored settings and last known position
   Texts.java               app language and the texts that depend on a result
-  Ui.java                  colours and widgets, built in code
+  WindowActivity.java      the main screen in a window (preview)
+  Ui.java                  theme choice and widgets, built in code
+  Palette.java             the colours of the light and dark themes
   DoorView.java            drawing of a door in a given state
   Wifi.java                name of the current network
 res/                       strings (one folder per language), style, icon
@@ -34,6 +36,12 @@ home-assistant/            the server side, as packages
 `Rules`, `HaClient` and `HaAuth` have no Android imports on purpose: they hold what can go wrong and are tested on the PC with a small HTTPS test server, with no device or emulator.
 
 The user interface is built in code, without layout XML.
+
+## Themes and window mode
+
+`Rules.dark` decides the theme from the setting and Android's `uiMode`. In automatic, only an explicit "not night" gives the light theme. Each activity applies the palette and the matching style before building its views, and is recreated if the answer changes.
+
+Window mode is a second activity, `WindowActivity`, a subclass of the main one declared with a floating, translucent theme: Android only draws what is behind an activity declared that way. `MainActivity` stays the launcher entry and hands over to it when the setting says so. The size comes from `Rules.windowSize`: half of the screen, and larger when the screen's density needs it.
 
 ## Opening
 

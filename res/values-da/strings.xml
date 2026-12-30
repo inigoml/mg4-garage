@@ -96,4 +96,14 @@
     <string name="door_open_label">Port %1$s: eget script eller cover til at åbne (valgfrit)</string>
     <string name="door_close_label">Port %1$s: eget script eller cover til at lukke (valgfrit)</string>
     <string name="door_action_needed">Port %1$s skal have sit eget script eller cover til at åbne og lukke</string>
+    <string name="theme_label">Tema</string>
+    <string name="theme_auto">Automatisk</string>
+    <string name="theme_light">Lyst</string>
+    <string name="theme_dark">Mørkt</string>
+    <string name="theme_auto_now">Bilen siger nu: %1$s</string>
+    <string name="theme_auto_unknown">Bilen oplyser ikke, om det er dag eller nat: mørkt bruges</string>
+    <string name="screen_label">Skærm</string>
+    <string name="full_screen">Fuld skærm</string>
+    <string name="window_preview">Vindue (forhåndsvisning)</string>
+    <string name="close_window">Luk vinduet</string>
 </resources>

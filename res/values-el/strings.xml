@@ -96,4 +96,14 @@
     <string name="door_open_label">Πόρτα %1$s: δικό της script ή cover για άνοιγμα (προαιρετικό)</string>
     <string name="door_close_label">Πόρτα %1$s: δικό της script ή cover για κλείσιμο (προαιρετικό)</string>
     <string name="door_action_needed">Η πόρτα %1$s χρειάζεται δικό της script ή cover για άνοιγμα και κλείσιμο</string>
+    <string name="theme_label">Θέμα</string>
+    <string name="theme_auto">Αυτόματο</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
+    <string name="theme_auto_now">Το αυτοκίνητο δείχνει τώρα: %1$s</string>
+    <string name="theme_auto_unknown">Το αυτοκίνητο δεν δηλώνει αν είναι μέρα ή νύχτα: χρησιμοποιείται το σκοτεινό</string>
+    <string name="screen_label">Οθόνη</string>
+    <string name="full_screen">Πλήρης οθόνη</string>
+    <string name="window_preview">Παράθυρο (προεπισκόπηση)</string>
+    <string name="close_window">Κλείσιμο παραθύρου</string>
 </resources>

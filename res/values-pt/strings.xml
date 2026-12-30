@@ -96,4 +96,14 @@
     <string name="door_open_label">Porta %1$s: script ou cover próprio para abrir (opcional)</string>
     <string name="door_close_label">Porta %1$s: script ou cover próprio para fechar (opcional)</string>
     <string name="door_action_needed">A porta %1$s precisa de um script ou cover próprio para abrir e fechar</string>
+    <string name="theme_label">Tema</string>
+    <string name="theme_auto">Automático</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_auto_now">O carro indica agora: %1$s</string>
+    <string name="theme_auto_unknown">O carro não diz se é dia ou noite: é usado o escuro</string>
+    <string name="screen_label">Ecrã</string>
+    <string name="full_screen">Ecrã inteiro</string>
+    <string name="window_preview">Janela (pré-visualização)</string>
+    <string name="close_window">Fechar a janela</string>
 </resources>

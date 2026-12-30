@@ -96,4 +96,14 @@
     <string name="door_open_label">Brama %1$s: własny skrypt lub cover do otwierania (opcjonalnie)</string>
     <string name="door_close_label">Brama %1$s: własny skrypt lub cover do zamykania (opcjonalnie)</string>
     <string name="door_action_needed">Brama %1$s wymaga własnego skryptu lub cover do otwierania i zamykania</string>
+    <string name="theme_label">Motyw</string>
+    <string name="theme_auto">Automatyczny</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="theme_auto_now">Samochód wskazuje teraz: %1$s</string>
+    <string name="theme_auto_unknown">Samochód nie podaje, czy jest dzień, czy noc: używany jest ciemny</string>
+    <string name="screen_label">Ekran</string>
+    <string name="full_screen">Pełny ekran</string>
+    <string name="window_preview">Okno (podgląd)</string>
+    <string name="close_window">Zamknij okno</string>
 </resources>

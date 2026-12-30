@@ -33,6 +33,8 @@ The screens are not covered by automated tests. Check them on the car or on an e
 
 - [ ] Each door button moves the right door, with one door and with two.
 - [ ] Log in, pick entities from the lists, and log out.
+- [ ] Light, dark and automatic, switching the car between day and night.
+- [ ] Window mode: open, close with ✕ and with a tap outside, reopen, and go back to full screen.
 - [ ] Far from home it does not open; with location off it asks.
 - [ ] With the server down the doors show "No data".
 - [ ] Nothing is requested while the app is in the background.

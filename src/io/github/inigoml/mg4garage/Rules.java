@@ -16,7 +16,7 @@ final class Rules {
     private static final int MAX_NAME_LENGTH = 30;
 
     /** Translated languages. The first one is used when the car's is not among them. */
-    static final String[] LANGUAGES = {"en", "es", "fr", "it", "pl", "nl", "de", "pt", "el", "nb", "da", "sv", "fi"};
+    static final String[] LANGUAGES = {"en", "es", "fr", "it", "pl", "nl", "de", "pt", "el", "nb", "da", "sv", "fi", "tr"};
 
     private static final Pattern URL = Pattern.compile("https://[A-Za-z0-9.-]+(:[0-9]{1,5})?");
     private static final Pattern TOKEN =
@@ -170,6 +170,34 @@ final class Rules {
     /** Side of the Open and Close buttons: "right" or, for anything else, "left". */
     static String side(String text) {
         return text != null && text.trim().equalsIgnoreCase("right") ? "right" : "left";
+    }
+
+    /** "light", "dark" or "auto" (what the car says). Dark is the default, as in 2.0. */
+    static String theme(String text) {
+        String t = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
+        return t.equals("light") || t.equals("auto") ? t : "dark";
+    }
+
+    /**
+     * @param uiMode Android's Configuration.uiMode. In automatic, only an explicit "not night" gives the
+     *               light theme: a car that says nothing keeps the dark one.
+     */
+    static boolean dark(String theme, int uiMode) {
+        if (theme.equals("auto")) return (uiMode & 0x30) != 0x10;
+        return theme.equals("dark");
+    }
+
+    /**
+     * Width and height in pixels of window mode: two thirds by three quarters, half of the screen, and
+     * never smaller than what the screens need.
+     */
+    static int[] windowSize(int screenWidth, int screenHeight, float density) {
+        return new int[] {windowSide(screenWidth * 2 / 3, 900 * density, screenWidth),
+                windowSide(screenHeight * 3 / 4, 420 * density, screenHeight)};
+    }
+
+    private static int windowSide(int preferred, float needed, int screen) {
+        return Math.max(preferred, Math.min(Math.round(needed), screen * 95 / 100));
     }
 
     /**

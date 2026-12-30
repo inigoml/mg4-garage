@@ -42,6 +42,7 @@ public final class LoginActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle b) {
+        setTheme(Ui.applyTheme(this, false));
         super.onCreate(b);
         base = getIntent().getStringExtra(EXTRA_URL);
         int m = Ui.dp(this, 8);
@@ -51,9 +52,9 @@ public final class LoginActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(m, m, m, m);
-        bar.addView(Ui.button(this, getString(R.string.back), Ui.NEUTRAL, 18, v -> finish()));
+        bar.addView(Ui.button(this, getString(R.string.back), Ui.colors.neutral, 18, v -> finish()));
         // The address stays in sight: it is where the password goes.
-        TextView address = Ui.text(this, base, 16, Ui.GRAY);
+        TextView address = Ui.text(this, base, 16, Ui.colors.muted);
         address.setPadding(m * 2, 0, 0, 0);
         bar.addView(address);
         root.addView(bar);

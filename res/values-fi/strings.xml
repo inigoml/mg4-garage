@@ -96,4 +96,14 @@
     <string name="door_open_label">Ovi %1$s: oma skripti tai cover avaamiseen (valinnainen)</string>
     <string name="door_close_label">Ovi %1$s: oma skripti tai cover sulkemiseen (valinnainen)</string>
     <string name="door_action_needed">Ovi %1$s tarvitsee oman skriptin tai coverin avaamiseen ja sulkemiseen</string>
+    <string name="theme_label">Teema</string>
+    <string name="theme_auto">Automaattinen</string>
+    <string name="theme_light">Vaalea</string>
+    <string name="theme_dark">Tumma</string>
+    <string name="theme_auto_now">Auto ilmoittaa nyt: %1$s</string>
+    <string name="theme_auto_unknown">Auto ei kerro, onko päivä vai yö: käytetään tummaa</string>
+    <string name="screen_label">Näyttö</string>
+    <string name="full_screen">Koko näyttö</string>
+    <string name="window_preview">Ikkuna (esikatselu)</string>
+    <string name="close_window">Sulje ikkuna</string>
 </resources>

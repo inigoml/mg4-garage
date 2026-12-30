@@ -3,6 +3,7 @@ package io.github.inigoml.mg4garage;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.GradientDrawable;
@@ -17,19 +18,23 @@ import android.widget.TextView;
 
 /** Colours and widgets with the look of the car's launcher. */
 final class Ui {
-    static final int BACKGROUND = 0xFF0D1015;
-    static final int CARD = 0xFF1B2028;
-    static final int NEUTRAL = 0xFF2A303A;
-    static final int WHITE = 0xFFF2F4F6;
-    static final int DARK = 0xFF12161C;
-    static final int GRAY = 0xFF9AA4B2;
-    static final int GREEN = 0xFF4ADE80;
-    static final int ORANGE = 0xFFFB923C;
-    static final int AMBER = 0xFFFBBF24;
-    static final int OK_TEXT = 0xFFA5D6A7;
-    static final int ERROR_TEXT = 0xFFFFAB91;
+    /** Colours of the theme in use; set by applyTheme. */
+    static Palette colors = Palette.DARK;
 
     private Ui() {}
+
+    /** Whether the theme chosen in Settings, or the car in automatic, asks for the dark colours. */
+    static boolean wantsDark(Context c) {
+        return Rules.dark(AppSettings.load(c).theme, Resources.getSystem().getConfiguration().uiMode);
+    }
+
+    /** Sets the colours and returns the style of an activity. Call it before its views are made. */
+    static int applyTheme(Context c, boolean window) {
+        boolean dark = wantsDark(c);
+        colors = dark ? Palette.DARK : Palette.LIGHT;
+        if (window) return dark ? R.style.WindowTheme : R.style.WindowThemeLight;
+        return dark ? R.style.AppTheme : R.style.AppThemeLight;
+    }
 
     static int dp(Activity a, float v) {
         return Math.round(v * a.getResources().getDisplayMetrics().density);
@@ -43,7 +48,7 @@ final class Ui {
     }
 
     private static RippleDrawable pressable(Activity a, int color, float radius) {
-        return new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), box(a, color, radius), null);
+        return new RippleDrawable(ColorStateList.valueOf(colors.ripple), box(a, color, radius), null);
     }
 
     static Button button(Activity a, String text, int color, float sp, View.OnClickListener onTap) {
@@ -51,7 +56,7 @@ final class Ui {
         b.setText(text);
         b.setAllCaps(false);
         b.setTextSize(sp);
-        b.setTextColor(color == WHITE ? DARK : WHITE);
+        b.setTextColor(color == colors.text ? colors.onText : colors.text);
         b.setGravity(Gravity.CENTER);
         b.setBackground(pressable(a, color, 14));
         b.setStateListAnimator(null);
@@ -84,7 +89,7 @@ final class Ui {
     static LinearLayout card(Activity a) {
         LinearLayout l = new LinearLayout(a);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(box(a, CARD, 18));
+        l.setBackground(box(a, colors.card, 18));
         int m = dp(a, 14);
         l.setPadding(m, m, m, m);
         return l;
@@ -96,7 +101,7 @@ final class Ui {
         LinearLayout l = new LinearLayout(a);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setGravity(Gravity.CENTER);
-        l.setBackground(pressable(a, NEUTRAL, 14));
+        l.setBackground(pressable(a, colors.neutral, 14));
         int m = dp(a, 8);
         l.setPadding(m, m, m, m);
         l.setClickable(true);
@@ -105,9 +110,9 @@ final class Ui {
         l.setContentDescription(detail == null ? name : name + ", " + detail);
 
         l.addView(new Arrow(a, opens), new LinearLayout.LayoutParams(dp(a, arrowDp), dp(a, arrowDp)));
-        l.addView(autoSizeLabel(a, name, maxSp, WHITE), new LinearLayout.LayoutParams(-1, dp(a, maxSp * 1.5f)));
+        l.addView(autoSizeLabel(a, name, maxSp, colors.text), new LinearLayout.LayoutParams(-1, dp(a, maxSp * 1.5f)));
         if (detail != null) {
-            l.addView(autoSizeLabel(a, detail, 18, GRAY), new LinearLayout.LayoutParams(-1, dp(a, 28)));
+            l.addView(autoSizeLabel(a, detail, 18, colors.muted), new LinearLayout.LayoutParams(-1, dp(a, 28)));
         }
         return l;
     }
@@ -124,7 +129,7 @@ final class Ui {
             paint.setStrokeWidth(2.4f);
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
-            paint.setColor(up ? GREEN : ORANGE);
+            paint.setColor(up ? colors.green : colors.orange);
         }
 
         @Override

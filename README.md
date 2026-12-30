@@ -9,10 +9,16 @@ An Android app for the screen of the MG4 that opens and closes one or two garage
 - **Guarded opening:** it opens only from the home Wi-Fi or near home, and asks when there is no GPS. Closing works from anywhere.
 - **Log in with your Home Assistant user**, or paste a long-lived token. No address or key is in the app.
 - **Choose from your own entities:** scripts or covers to move the doors, and what holds the state of each one.
-- **13 languages:** English, Spanish, French, Italian, Polish, Dutch, German, Portuguese, Greek, Norwegian, Danish, Swedish and Finnish.
+- **Light, dark or automatic theme.** Automatic follows the car's day and night.
+- **Window mode (preview):** the app in a window of half the screen, over what you had open.
+- **14 languages:** English, Spanish, French, Italian, Polish, Dutch, German, Portuguese, Greek, Norwegian, Danish, Swedish, Finnish and Turkish.
 - Plain Java, no libraries, no analytics. It talks to your Home Assistant and to nothing else.
 
 ## Screenshots
+
+| Light theme | Window mode (preview) |
+|---|---|
+| ![Main screen in the light theme](docs/images/main-light.png) | ![The app in a window over the home screen](docs/images/window.png) |
 
 | Door by door | A single door |
 |---|---|
@@ -78,6 +84,13 @@ Copy it to a USB stick or to the car's `Download` folder and tap **Settings → 
 ### Home Wi-Fi
 
 With the car connected to your home network and location on: **Settings → Add the current Wi-Fi**. Repeat on each network you have. Do not add a phone's hotspot: it travels with the car and the limit would stop working.
+
+## Look
+
+In **Settings**:
+
+- **Theme:** *Automatic*, *Light* or *Dark* (the default). Automatic relies on Android's day and night setting; the line under the buttons shows what the car reports.
+- **Screen:** *Full screen* or *Window (preview)*. The window is centred and takes two thirds of the width and three quarters of the height, so the side you chose for Open and Close still applies inside it. Close it with **✕**, the back key or a tap outside. Settings always opens full screen.
 
 ## When it opens
 

@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -31,7 +32,7 @@ import org.json.JSONObject;
  * State of both doors and the commands: both at once on the main screen, one at a time on "Door by door".
  * Opening needs the home Wi-Fi or a nearby GPS position; closing always works.
  */
-public final class MainActivity extends Activity implements LocationListener {
+public class MainActivity extends Activity implements LocationListener {
     private static final long GPS_WAIT_MS = 8_000;
     private static final long POLL_INTERVAL_MS = 2_000;
     private static final int REQUEST_LOCATION = 1;
@@ -68,7 +69,9 @@ public final class MainActivity extends Activity implements LocationListener {
     /** Polls in a row refused for the login or token. */
     private int refusals;
     private String statusText = "";
-    private int statusColor = Ui.GRAY;
+    /** Theme the screen was built with. */
+    private boolean dark;
+    private int statusColor;
 
     private final List<View> commandButtons = new ArrayList<>();
     /** Doors on screen, as set up when it was built. */
@@ -86,11 +89,37 @@ public final class MainActivity extends Activity implements LocationListener {
 
     @Override
     protected void onCreate(Bundle b) {
+        setTheme(Ui.applyTheme(this, isWindow()));
+        dark = Ui.wantsDark(this);
+        statusColor = Ui.colors.muted;
         super.onCreate(b);
+        if (changeMode()) return;
         gps = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (b != null) onDoors = b.getBoolean("on_doors");
         build();
         if (AppSettings.load(this).maxDistance > 0 && !hasPermission()) requestLocation();
+    }
+
+    /** WindowActivity is the same screens in a window. */
+    boolean isWindow() { return false; }
+
+    /** Called when the views are in place. */
+    void onBuilt() {}
+
+    /** Full screen and window are two activities: moves to the other one if the setting asks for it. */
+    private boolean changeMode() {
+        if (AppSettings.load(this).windowed == isWindow()) return false;
+        startActivity(new Intent(this, isWindow() ? MainActivity.class : WindowActivity.class));
+        finish();
+        overridePendingTransition(0, 0);
+        return true;
+    }
+
+    /** The car switched between day and night. */
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (Ui.wantsDark(this) != dark) recreate();
     }
 
     @Override
@@ -102,7 +131,12 @@ public final class MainActivity extends Activity implements LocationListener {
     @Override
     protected void onResume() {
         super.onResume();
-        // The language may have changed in Settings.
+        // The window mode, the theme or the language may have changed in Settings.
+        if (changeMode()) return;
+        if (Ui.wantsDark(this) != dark) {
+            recreate();
+            return;
+        }
         String language = Texts.language(Texts.wrap(getApplicationContext())).getLanguage();
         if (!language.equals(Texts.language(this).getLanguage())) {
             recreate();
@@ -112,7 +146,7 @@ public final class MainActivity extends Activity implements LocationListener {
         busy = false;
         boolean complete = AppSettings.load(this).complete();
         statusText = getString(complete ? R.string.choose_action : R.string.not_configured);
-        statusColor = complete ? Ui.GRAY : Ui.ERROR_TEXT;
+        statusColor = complete ? Ui.colors.muted : Ui.colors.errorText;
         forgetState();
         build();
         listenToGps();
@@ -232,7 +266,7 @@ public final class MainActivity extends Activity implements LocationListener {
         }
         pendingDoor = door;
         busy(true);
-        say(getString(R.string.checking_distance), Ui.GRAY);
+        say(getString(R.string.checking_distance), Ui.colors.muted);
         int mine = generation;
         network.execute(() -> {
             HaClient.Response r = a.client().status("zone.home");
@@ -243,7 +277,7 @@ public final class MainActivity extends Activity implements LocationListener {
                     busy(false);
                     say(r.ok() || r.status == HaClient.Status.NOT_FOUND
                             ? getString(R.string.no_home_location)
-                            : Texts.message(this, r), Ui.ERROR_TEXT);
+                            : Texts.message(this, r), Ui.colors.errorText);
                     return;
                 }
                 pendingHome = home;
@@ -272,7 +306,7 @@ public final class MainActivity extends Activity implements LocationListener {
         Location l = bestPosition();
         boolean current = l != null && isFresh(l);
         if (!current && !timedOut) {
-            say(getString(R.string.finding_position), Ui.GRAY);
+            say(getString(R.string.finding_position), Ui.colors.muted);
             return;
         }
         handler.removeCallbacks(waitTimeout);
@@ -289,7 +323,7 @@ public final class MainActivity extends Activity implements LocationListener {
                 send(a, true, door);
                 break;
             case TOO_FAR:
-                say(getString(R.string.too_far, metres(d), metres(a.maxDistance)), Ui.ERROR_TEXT);
+                say(getString(R.string.too_far, metres(d), metres(a.maxDistance)), Ui.colors.errorText);
                 break;
             default:
                 confirm(a, door, l, d);
@@ -314,14 +348,14 @@ public final class MainActivity extends Activity implements LocationListener {
         }
         String question = door == ALL ? getString(R.string.ask_open)
                 : getString(R.string.ask_open_door, doorName(a, door));
-        say(getString(R.string.no_gps_now), Ui.GRAY);
+        say(getString(R.string.no_gps_now), Ui.colors.muted);
         String no = getString(R.string.not_opened);
         dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.no_gps_title)
                 .setMessage(detail + "\n\n" + question)
                 .setPositiveButton(R.string.open, (x, y) -> send(a, true, door))
-                .setNegativeButton(R.string.cancel, (x, y) -> say(no, Ui.GRAY))
-                .setOnCancelListener(x -> say(no, Ui.GRAY))
+                .setNegativeButton(R.string.cancel, (x, y) -> say(no, Ui.colors.muted))
+                .setOnCancelListener(x -> say(no, Ui.colors.muted))
                 .show();
     }
 
@@ -332,14 +366,14 @@ public final class MainActivity extends Activity implements LocationListener {
         String[] command = door == ALL ? new String[] {all, null}
                 : Rules.command(all, opens ? a.doorOpen[door] : a.doorClose[door], a.doorId[door]);
         busy(true);
-        say(getString(R.string.sending, name), Ui.GRAY);
+        say(getString(R.string.sending, name), Ui.colors.muted);
         network.execute(() -> {
             HaClient.Response r = a.client().run(command[0], opens, command[1]);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 busy(false);
-                if (r.ok()) say(getString(R.string.sent, name), Ui.OK_TEXT);
-                else say(Texts.message(this, r), Ui.ERROR_TEXT);
+                if (r.ok()) say(getString(R.string.sent, name), Ui.colors.okText);
+                else say(Texts.message(this, r), Ui.colors.errorText);
                 refresh();
             });
         });
@@ -443,12 +477,13 @@ public final class MainActivity extends Activity implements LocationListener {
         middle.topMargin = m / 2;
         root.addView(onDoors ? doorsView(settings) : mainView(settings), middle);
 
-        status = Ui.text(this, "", 20, Ui.GRAY);
+        status = Ui.text(this, "", 20, Ui.colors.muted);
         status.setGravity(Gravity.CENTER);
         status.setMinLines(2);
         status.setMaxLines(2);
         root.addView(status, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
+        onBuilt();
         render();
     }
 
@@ -457,14 +492,14 @@ public final class MainActivity extends Activity implements LocationListener {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         if (onDoors) {
-            Button back = Ui.button(this, "← " + getString(R.string.back), Ui.NEUTRAL, 18,
+            Button back = Ui.button(this, "← " + getString(R.string.back), Ui.colors.neutral, 18,
                     v -> showDoors(false));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
             p.rightMargin = m;
             row.addView(back, p);
         }
         TextView title = Ui.text(this,
-                getString(onDoors ? R.string.door_by_door : R.string.app_name), 26, Ui.WHITE);
+                getString(onDoors ? R.string.door_by_door : R.string.app_name), 26, Ui.colors.text);
         title.setMaxLines(1);
         row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
 
@@ -472,12 +507,19 @@ public final class MainActivity extends Activity implements LocationListener {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(this, 10), Ui.dp(this, 10));
         p.rightMargin = m / 2;
         row.addView(dot, p);
-        linkLabel = Ui.text(this, "", 16, Ui.GRAY);
+        linkLabel = Ui.text(this, "", 16, Ui.colors.muted);
         LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(-2, -2);
         q.rightMargin = m;
         row.addView(linkLabel, q);
-        row.addView(Ui.button(this, getString(R.string.settings), Ui.NEUTRAL, 18,
+        row.addView(Ui.button(this, getString(R.string.settings), Ui.colors.neutral, 18,
                 v -> startActivity(new Intent(this, SettingsActivity.class))));
+        if (isWindow()) {
+            Button exit = Ui.button(this, "✕", Ui.colors.neutral, 18, v -> finish());
+            exit.setContentDescription(getString(R.string.close_window));
+            LinearLayout.LayoutParams x = new LinearLayout.LayoutParams(Ui.dp(this, 56), -2);
+            x.leftMargin = m;
+            row.addView(exit, x);
+        }
         return row;
     }
 
@@ -491,7 +533,7 @@ public final class MainActivity extends Activity implements LocationListener {
                 v -> pressClose(ALL))), 1);
         actions.addView(both, new LinearLayout.LayoutParams(-1, 0, 1));
         if (doorCount == 2) {
-            Button single = Ui.button(this, getString(R.string.door_by_door) + "  ›", Ui.WHITE, 22,
+            Button single = Ui.button(this, getString(R.string.door_by_door) + "  ›", Ui.colors.text, 22,
                     v -> showDoors(true));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
             p.topMargin = Ui.dp(this, 12);
@@ -505,9 +547,9 @@ public final class MainActivity extends Activity implements LocationListener {
             column.setOrientation(LinearLayout.VERTICAL);
             doorViews[i] = new DoorView(this);
             column.addView(doorViews[i], new LinearLayout.LayoutParams(-1, 0, 1));
-            column.addView(Ui.autoSizeLabel(this, doorName(settings, i), 20, Ui.GRAY),
+            column.addView(Ui.autoSizeLabel(this, doorName(settings, i), 20, Ui.colors.muted),
                     new LinearLayout.LayoutParams(-1, Ui.dp(this, 32)));
-            labels[i] = Ui.autoSizeLabel(this, "", 30, Ui.WHITE);
+            labels[i] = Ui.autoSizeLabel(this, "", 30, Ui.colors.text);
             column.addView(labels[i], new LinearLayout.LayoutParams(-1, Ui.dp(this, 48)));
             if (doorCount == 2) addHalf(doors, column, i);
             else doors.addView(column, new LinearLayout.LayoutParams(-1, -1));
@@ -529,10 +571,10 @@ public final class MainActivity extends Activity implements LocationListener {
             LinearLayout card = Ui.card(this);
             LinearLayout title = new LinearLayout(this);
             title.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = Ui.autoSizeLabel(this, doorName(settings, door), 26, Ui.WHITE);
+            TextView name = Ui.autoSizeLabel(this, doorName(settings, door), 26, Ui.colors.text);
             name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             title.addView(name, new LinearLayout.LayoutParams(0, -1, 1));
-            labels[i] = Ui.autoSizeLabel(this, "", 26, Ui.WHITE);
+            labels[i] = Ui.autoSizeLabel(this, "", 26, Ui.colors.text);
             labels[i].setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             title.addView(labels[i], new LinearLayout.LayoutParams(0, -1, 1.4f));
             card.addView(title, new LinearLayout.LayoutParams(-1, Ui.dp(this, 44)));
@@ -571,8 +613,8 @@ public final class MainActivity extends Activity implements LocationListener {
         for (int i = 0; i < doorCount; i++) {
             doorViews[i].show(doorStates[i]);
             labels[i].setText(Texts.doorState(doorStates[i]));
-            labels[i].setTextColor(doorStates[i] == Rules.DoorState.CLOSED ? Ui.GREEN
-                    : doorStates[i] == Rules.DoorState.NO_DATA ? Ui.GRAY : Ui.AMBER);
+            labels[i].setTextColor(doorStates[i] == Rules.DoorState.CLOSED ? Ui.colors.green
+                    : doorStates[i] == Rules.DoorState.NO_DATA ? Ui.colors.muted : Ui.colors.amber);
         }
         for (View v : commandButtons) {
             v.setEnabled(!busy);
@@ -587,8 +629,8 @@ public final class MainActivity extends Activity implements LocationListener {
         linkLabel.setText(link == Link.CONNECTED ? R.string.connected
                 : link == Link.CONNECTING ? R.string.connecting
                 : link == Link.TOKEN_REJECTED ? R.string.token_rejected : R.string.no_connection);
-        dot.setBackground(Ui.box(this, link == Link.CONNECTED ? Ui.GREEN
-                : link == Link.CONNECTING ? Ui.GRAY : Ui.ERROR_TEXT, 5));
+        dot.setBackground(Ui.box(this, link == Link.CONNECTED ? Ui.colors.green
+                : link == Link.CONNECTING ? Ui.colors.muted : Ui.colors.errorText, 5));
     }
 
     private boolean settingsMissing(AppSettings a) {

@@ -8,7 +8,7 @@ import java.util.Locale;
 final class Texts {
     /** Same order as Rules.LANGUAGES, each written in its own language. */
     static final String[] NAMES = {"English", "Español", "Français", "Italiano", "Polski", "Nederlands",
-            "Deutsch", "Português", "Ελληνικά", "Norsk (bokmål)", "Dansk", "Svenska", "Suomi"};
+            "Deutsch", "Português", "Ελληνικά", "Norsk (bokmål)", "Dansk", "Svenska", "Suomi", "Türkçe"};
 
     private Texts() {}
 

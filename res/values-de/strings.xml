@@ -96,4 +96,14 @@
     <string name="door_open_label">Tor %1$s: eigenes Skript oder Cover zum Öffnen (optional)</string>
     <string name="door_close_label">Tor %1$s: eigenes Skript oder Cover zum Schließen (optional)</string>
     <string name="door_action_needed">Tor %1$s braucht ein eigenes Skript oder Cover zum Öffnen und Schließen</string>
+    <string name="theme_label">Design</string>
+    <string name="theme_auto">Automatisch</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_auto_now">Das Auto meldet jetzt: %1$s</string>
+    <string name="theme_auto_unknown">Das Auto meldet weder Tag noch Nacht: es wird Dunkel verwendet</string>
+    <string name="screen_label">Bildschirm</string>
+    <string name="full_screen">Vollbild</string>
+    <string name="window_preview">Fenster (Vorschau)</string>
+    <string name="close_window">Fenster schließen</string>
 </resources>

@@ -32,6 +32,10 @@ final class AppSettings {
     int maxDistance = Rules.DEFAULT_DISTANCE_M;
     /** Side of the main screen where Open and Close go. */
     String buttonSide = "left";
+    /** "dark", "light" or "auto". */
+    String theme = "dark";
+    /** Window mode, a preview. */
+    boolean windowed;
     /** Empty = the car's language. */
     String language = "";
 
@@ -59,6 +63,8 @@ final class AppSettings {
         a.homeWifi = p.getString("home_wifi", a.homeWifi);
         a.maxDistance = p.getInt("max_distance_m", a.maxDistance);
         a.buttonSide = Rules.side(p.getString("button_side", a.buttonSide));
+        a.theme = Rules.theme(p.getString("theme", a.theme));
+        a.windowed = p.getBoolean("windowed", false);
         a.language = p.getString("language", a.language);
         return a;
     }
@@ -98,6 +104,8 @@ final class AppSettings {
                 .putString("home_wifi", homeWifi)
                 .putInt("max_distance_m", maxDistance)
                 .putString("button_side", buttonSide)
+                .putString("theme", theme)
+                .putBoolean("windowed", windowed)
                 .putString("language", language)
                 .apply();
     }
